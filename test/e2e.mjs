@@ -66,7 +66,7 @@ chromium;try{
  // Prämien
  await mum.reload();await mum.waitForSelector('#rT');await mum.fill('#rT','Kino');await mum.fill('#rC','10');await mum.click('form[data-f=reward] .go');
  t('Prämie angelegt',await until(()=>cnt('select count(*) from rewards')===1));
- await kid.goto(s.url+'/#profile');await kid.reload();await kid.locator('[data-c=ask]').first().waitFor();await kid.locator('[data-c=ask]').first().click();
+ await kid.goto(s.url+'/#profile');await kid.reload();await kid.click('[data-a=ptab][data-v=rewards]');await kid.locator('[data-c=ask]').first().waitFor();await kid.locator('[data-c=ask]').first().click();
  t('Anfrage gestellt',await until(()=>cnt(`select count(*) from redemptions where status='requested'`)===1),await txt(kid));await shot(kid,'11-profil');
  await mum.reload();await mum.locator('[data-c=decide][data-ok]').click();t('Eltern genehmigen',await until(()=>cnt(`select count(*) from redemptions where status='approved'`)===1));await wait(600);await shot(mum,'12-familie');
  // Eltern sehen App, bekommen keine XP

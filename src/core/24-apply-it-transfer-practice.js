@@ -50,7 +50,7 @@ function applyMixed(){const td=today();let pool=applyPool();const fresh=pool.fil
 function vApply(){
  if(A.fin)return '<div class="row sp"><h1>Training done</h1><button class="sm ghost" data-a="aquit">Close</button></div><div class="panel done-card" style="margin-top:16px"><p class="big" style="color:var(--sun)">'+A.good+' / '+A.done+'</p><p class="mute">tasks solved · +'+A.xp+' XP</p><p style="margin-top:14px">Tip: say out loud where else this idea shows up in real life. That is how knowledge becomes usable.</p><div class="row" style="justify-content:center;margin-top:16px"><button class="go" data-a="amix">Another round</button><button class="ghost" data-a="aquit">Back</button></div></div>';
  const it=A.items[A.i],k=it.k,n=A.items.length;
- const head='<div class="row sp"><div><div class="small mute uc">'+(it.ph==='id'?'Mixed training':esc(it.s.name)+' · '+esc(it.t.title))+'</div><h1 style="font-size:clamp(24px,4vw,34px)">Apply it</h1></div><button class="sm ghost" data-a="aquit">Close</button></div>'+
+ const head='<div class="row sp"><div><div class="small mute uc">'+(it.ph==='id'?tr('Mixed training'):esc(it.s.name)+' · '+esc(it.t.title))+'</div><h1 style="font-size:clamp(24px,4vw,34px)">Apply it</h1></div><button class="sm ghost" data-a="aquit">Close</button></div>'+
   '<div class="ldots">'+A.items.map((x,j)=>'<i class="'+(j<A.i?'done':j===A.i?'on':'')+'"></i>').join('')+'</div>';
  const scen='<div class="scen"><div class="lbl" style="color:var(--sky)">Situation</div><p class="uc">'+esc(k.sc)+'</p><p class="uc aq">'+esc(k.q)+'</p></div>';
  if(it.ph==='id'){const opts=it.idOpts||(it.idOpts=shuffle([it.t,...shuffle(A.items.map(x=>x.t).filter((t,j,a)=>t!==it.t&&a.indexOf(t)===j)).slice(0,3)]));
@@ -116,7 +116,7 @@ function tourHTML(){
  const st=[
   ['Welcome to your Study Hub','<p>This is your place for school: plan, learn, play.</p><div class="lbl2">Language</div><div class="row"><button class="sm '+(isDE()?'ghost':'y')+'" data-a="tlang" data-v="en" aria-pressed="'+!isDE()+'">English</button><button class="sm '+(isDE()?'y':'ghost')+'" data-a="tlang" data-v="de" aria-pressed="'+isDE()+'">Deutsch</button></div>'],
   ['Plan it','<p>Every day, Today tells you exactly what to do: which topic to learn and which cards to review. Add a test under Plan and the app builds the days for you.</p>'],
-  ['Understand and remember','<p>Upload your school files. They get sorted into topics, with key points and flashcards. Stuck? Tap "What can I picture?" or "Explain in German".</p>'],
+  ['Understand and remember','<p>Upload your school files. They get sorted into topics, with key points and flashcards.</p>'],
   ['Play to learn','<p>Boss Battles, Storm Runs and bomb defusing, all with your own school stuff. Every game, card and session earns XP for your rank, season and the rewards shop.</p>'],
   ['Your family','<p>Your parents have their own login. They set up rewards and say yes when you want to spend XP. Everyone in your family can see your progress.</p>'],
   ['Pick your operator','<p class="small mute">You can change it any time in your profile.</p><div class="ops" style="margin-top:10px">'+OPERATORS.map(o=>'<button class="'+(S.operator===o.id?'on':'')+'" data-a="top" data-id="'+o.id+'" aria-pressed="'+(S.operator===o.id)+'">'+opSVG(o.id,64)+'<b class="disp" style="font-size:20px;color:'+o.c+'">'+o.name+'</b><span class="small">'+o.power+'</span></button>').join('')+'</div>']];

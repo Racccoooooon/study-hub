@@ -39,7 +39,7 @@ function startGame(m){
   G=defuseStart(pick);
  }else{
   if(new Set(pool.map(p=>p.c.a)).size<4){toast('You need at least 4 flashcards with different answers here.');return}
-  if(m==='boss'){const qs=shuffle(pool).slice(0,10);const tt=cur.gtop?topicOf(cur.gtop)[1]?.title||'Topic':(subj(cur.gsub)?.name||'Everything');
+  if(m==='boss'){const qs=shuffle(pool).slice(0,10);const tt=cur.gtop?topicOf(cur.gtop)[1]?.title||'Topic':(subj(cur.gsub)?.name||tr('All topics, mixed'));
    G={mode:'boss',pool,qs,i:0,cur:mcq(qs[0],pool),hp:qs.length,max:qs.length,left:15,lim:15,combo:0,lives:3,ch:charges(),shield:false,name:tt,picked:null,miss:[]}}
   if(m==='snake')G=snakeStart(pool);
   if(m==='run'){G=runStart(pool)}

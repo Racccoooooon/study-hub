@@ -1,5 +1,10 @@
 /* ---------- Profile ---------- */
 function vProfile(){
+ const h=vProfileAll(),parts=h.split(/(?=<section)/),head=parts.shift(),tab=cur.ptab||'progress',hi=head.indexOf('<div class="hero">');
+ const pick=x=>{const t=(/<h2>([^<]*)/.exec(x)||[])[1]||'';return tab==='settings'?t==='Settings':tab==='rewards'?(t==='Rewards shop'||t==='Operator'):!['Settings','Rewards shop','Operator'].includes(t)};
+ const tabs='<div class="chips ltabs" role="tablist" style="margin:10px 0 4px">'+[['progress','Progress'],['rewards','Rewards'],['settings','Settings']].map(([k,l])=>'<button role="tab" class="'+(tab===k?'on':'')+'" aria-selected="'+(tab===k)+'" data-a="ptab" data-v="'+k+'">'+l+'</button>').join('')+'</div>';
+ return (tab==='progress'||hi<0?head.slice(0,hi<0?head.length:hi)+tabs+(hi<0?'':head.slice(hi)):head.slice(0,hi)+tabs)+parts.filter(pick).join('')}
+function vProfileAll(){
  const sx=seasonXP(),tier=Math.min(10,Math.floor(sx/TIER));
  const un=SEASON_UNLOCKS.slice(0,tier),title=[...un].reverse().find(u=>u.startsWith('Title'))?.slice(7)||'',col=[...un].reverse().find(u=>u.startsWith('Colour'));
  const nameC={Solar:'#ffd23f',Ocean:'#4cc9f0',Ember:'#ff4f3a',Ice:'#bfefff',Gold:'#e9c46a'}[col?.slice(8)]||'var(--ink)';

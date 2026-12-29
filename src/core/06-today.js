@@ -1,6 +1,6 @@
 /* ---------- Today ---------- */
 function goalRing(){const g=S.settings.goal;if(!g)return '';const x=S.days[today()]||0,p=Math.min(1,x/g),C=2*Math.PI*26;
- return '<button class="goalr'+(p>=1?' full':'')+'" data-a="nav" data-v="profile" aria-label="Daily goal: '+x+' of '+g+' XP"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+(p>=1?'var(--ok)':'var(--sun)')+'" stroke-width="7" stroke-linecap="'+(x?'round':'butt')+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><span><b>'+(p>=1?'Goal done':'Daily goal')+'</b><span class="small mute">'+x+' / '+g+' XP</span></span></button>'}
+ return '<button class="goalr'+(p>=1?' full':'')+'" data-a="goalset" aria-label="Daily goal: '+x+' of '+g+' XP"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="'+(p>=1?'var(--ok)':'var(--sun)')+'" stroke-width="7" stroke-linecap="'+(x?'round':'butt')+'" stroke-dasharray="'+(C*p).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><span><b>'+(p>=1?'Goal done':'Daily goal')+'</b><span class="small mute">'+x+' / '+g+' XP</span></span></button>'}
 function vToday(){
  const t=today(),st=streakNow(),r=rankOf(S.xp),next=RANKS[r+1];
  const pct=next?Math.round((S.xp-RANKS[r][0])/(next[0]-RANKS[r][0])*100):100;

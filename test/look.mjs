@@ -12,6 +12,8 @@ await mum.click('[data-c=consent][data-on]');await mum.waitForSelector('[data-c=
 await mum.click('[data-c=invite][data-role=student]');const code=await mum.locator('.code').innerText();await mum.click('[data-a=close]');await wait(500);await check(mum,'h-familie');
 const kid=await dev(ph);await su(kid,code,'Tom','tom.8','passwort-1');await wait(1500);if(await kid.locator('[data-a=tourend]').count())await kid.click('[data-a=tourend]');
 for(const v of ['today','study','subjects','review','games','plan','profile','learn','family']){await kid.goto(s.url+'/#'+v);await wait(350);await check(kid,'k-'+v)}
+for(const v of ['rewards','settings']){await kid.goto(s.url+'/#profile');await wait(250);await kid.click('[data-a=ptab][data-v='+v+']');await wait(200);await check(kid,'k-profil-'+v)}
+await kid.click('[data-a=ptab][data-v=progress]');
 const lap=await dev({viewport:{width:1280,height:800}});await lap.fill('#gUser','m@example.org');await lap.fill('#gPw','geheim-123');await lap.click('#gate form .go');await lap.waitForSelector('#rT');await wait(400);await check(lap,'l-familie');
 }catch(e){console.log('ABBRUCH',e.message.slice(0,400))}
 await br.close();s.down();process.exit(0);
