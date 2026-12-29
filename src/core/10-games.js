@@ -3,7 +3,7 @@ const MODES=[
  {id:'boss',name:'Boss Battle',c:'#ff4f3a',d:'Every topic is a boss. 15 seconds per question, three right in a row land a critical hit. Below half health the boss gets angry and faster.',need:'4 cards'},
  {id:'run',name:'Rooftop Run',c:'#b4a7ff',d:'Jump over gaps and spikes and grab coins. Every few seconds a checkpoint stops the run for a question: right gives coins and a boost, wrong costs a life.',need:'4 cards'},
  {id:'defuse',name:'Defuse',c:'#ffd23f',d:'Cut the wires in the right order before the bomb blows. Wrong wire: minus 5 seconds and the clock speeds up.',need:'1 sequence'},
- {id:'storm',name:'Storm Run',c:'#4cc9f0',d:'The storm closes in: every right answer makes the timer shorter. Get 20 right to clear the storm. Three misses and you are out.',need:'4 cards'},
+ {id:'storm',name:'Storm Run',c:'#4cc9f0',d:'The storm closes in: every right answer makes the timer shorter. Get 10 to 20 right (more cards, longer storm) to clear it. Three misses and you are out.',need:'4 cards'},
  {id:'match',name:'Speed Match',c:'#57d68d',d:'Connect each term with its answer as fast as you can. Wrong pair adds 3 seconds.',need:'4 cards'}];
 function modeIcon(id,c){
  const p={boss:'<path d="M8 40 14 14l10 10 8-16 8 16 10-10 6 26z" fill="'+c+'"/><rect x="10" y="42" width="44" height="8" rx="3" fill="'+c+'"/>',
@@ -43,7 +43,7 @@ function startGame(m){
    G={mode:'boss',pool,qs,i:0,cur:mcq(qs[0],pool),hp:qs.length,max:qs.length,left:15,lim:15,combo:0,lives:3,ch:charges(),shield:false,name:tt,picked:null,miss:[]}}
   if(m==='snake')G=snakeStart(pool);
   if(m==='run'){G=runStart(pool)}
-  if(m==='storm'){const qs=shuffle(pool);G={mode:'storm',combo:0,pool,qs,i:0,cur:mcq(qs[0],pool),limit:15,left:15,lives:3,score:0,ch:charges(),shield:false,picked:null}}
+  if(m==='storm'){const qs=shuffle(pool);G={mode:'storm',goal:Math.min(20,Math.max(10,pool.length*3)),combo:0,pool,qs,i:0,cur:mcq(qs[0],pool),limit:15,left:15,lives:3,score:0,ch:charges(),shield:false,picked:null}}
   if(m==='match'){const ps=shuffle(pool).filter((p,i,a)=>a.findIndex(z=>z.c.a===p.c.a)===i).slice(0,5);G={mode:'match',ps,L:shuffle(ps.map(p=>p.c.id)),Rt:shuffle(ps.map(p=>p.c.id)),selL:null,selR:null,got:[],t0:Date.now(),pen:0,sec:0}}
  }
  $('#toast').innerHTML='';if(G.mode==='defuse')G.timer=setInterval(defuseTick,100);else if(G.mode!=='snake'&&G.mode!=='run')G.timer=setInterval(tick,1000);if(location.hash!=='#games')history.replaceState(null,'','#games');render();scrollTo(0,0);if(G.mode==='snake'||G.mode==='run'){G.mode==='run'?runLoop(G):snakeLoop(G);if(innerWidth<760){const h=$('#view h2');h&&h.scrollIntoView({block:'start'})}}
@@ -121,18 +121,18 @@ function nextQ(){
   const nx=g.qs[g.i];
   if(!nx){g.over='win';finish();return}
   g.cur=mcq(nx,g.pool);g.lim=g.rage?10:15;g.left=g.lim;
- }else{if(g.mode==='storm'&&g.score>=20){g.over='win';finish();return}if(g.mode==='storm'&&g.sdropPend){g.sdropPend=false;g.sdrop=true;rerender();return}g.i++;if(g.i>=g.qs.length){g.qs=g.qs.concat(shuffle(g.pool))}g.cur=mcq(g.qs[g.i],g.pool);g.left=g.limit}
+ }else{if(g.mode==='storm'&&g.score>=(g.goal||20)){g.over='win';finish();return}if(g.mode==='storm'&&g.sdropPend){g.sdropPend=false;g.sdrop=true;rerender();return}g.i++;if(g.i>=g.qs.length){g.qs=g.qs.concat(shuffle(g.pool))}g.cur=mcq(g.qs[g.i],g.pool);g.left=g.limit}
  rerender();
 }
 function finish(){
  const g=G;clearInterval(g.timer);g.timer=null;let xp=0;
  if(g.mode==='boss'){xp=g.over==='win'?50+g.lives*10:0;if(g.over==='win'){earn('boss');g.msg='Boss down: '+g.name+'.'}else g.msg='The boss survived. Review the missed cards and try again.'}
- if(g.mode==='storm'){xp=g.score*8+(g.over==='win'?30:0);g.msg=(g.over==='win'?'Storm cleared: 20 right! ':'')+'You answered '+g.score+' in the storm.'+(g.score>(S.best.storm||0)?' New record!':'');S.best.storm=Math.max(S.best.storm||0,g.score)}
+ if(g.mode==='storm'){xp=g.score*8+(g.over==='win'?30:0);g.msg=(g.over==='win'?'Storm cleared: '+(g.goal||20)+' right! ':'')+'You answered '+g.score+' in the storm.'+(g.score>(S.best.storm||0)?' New record!':'');S.best.storm=Math.max(S.best.storm||0,g.score)}
  if(g.mode==='defuse'){xp=g.over==='win'?(g.pick.q.won===today()?5:30+(S.settings.relax?0:Math.round(g.t))+(g.strikes?0:10)):0;if(g.over==='win'){earn('defuse');g.pick.q.won=today();saveSub(g.pick.s);g.msg=S.settings.relax?'Defused.':'Defused with '+Math.round(g.t)+' seconds left.'}else g.msg='Look at the order again: '+g.pick.q.steps.join(' → ')}
  if(g.mode==='run'){xp=g.score*8+Math.floor(g.coins/10);g.msg='You answered '+g.score+' right and ran '+Math.floor(g.dist/40)+' m.'+(g.score>(S.best.run||0)?' New record!':'');S.best.run=Math.max(S.best.run||0,g.score)}
  if(g.mode==='snake'){xp=g.score*8;g.msg='You ate '+g.score+' right answers.'+(g.score>(S.best.snake||0)?' New record!':'');S.best.snake=Math.max(S.best.snake||0,g.score)}
  if(g.mode==='match'){xp=Math.max(10,60-g.sec);g.msg='All pairs in '+g.sec+' seconds.'+(S.best.match==null||g.sec<S.best.match?' New record!':'');S.best.match=S.best.match==null?g.sec:Math.min(S.best.match,g.sec)}
- g.rec=/New record/.test(g.msg||'');g.stars=g.mode==='boss'?(g.over==='win'?g.lives:0):g.mode==='storm'?(g.score>=20?3:g.score>=12?2:g.score>=5?1:0):g.mode==='match'?(g.sec<=g.ps.length*4?3:g.sec<=g.ps.length*7?2:1):g.mode==='defuse'?(g.over==='win'?(g.strikes?(g.strikes>1?1:2):3):0):(g.score>=10?3:g.score>=5?2:g.score>=1?1:0);
+ g.rec=/New record/.test(g.msg||'');g.stars=g.mode==='boss'?(g.over==='win'?g.lives:0):g.mode==='storm'?(g.score>=(g.goal||20)?3:g.score>=Math.round((g.goal||20)*.6)?2:g.score>=5?1:0):g.mode==='match'?(g.sec<=g.ps.length*4?3:g.sec<=g.ps.length*7?2:1):g.mode==='defuse'?(g.over==='win'?(g.strikes?(g.strikes>1?1:2):3):0):(g.score>=10?3:g.score>=5?2:g.score>=1?1:0);
  g.drop=0;if(S.drop!==today()){S.drop=today();g.drop=30;award(30,'game','drop:'+today())}
  g.xp=0;say(g.over==='win'?'Victory':'Game over');if(g.over==='win'||g.mode==='storm'||g.mode==='match'||g.mode==='snake'||g.mode==='run')beep(1040,.3,'triangle');
  g.xp=award(xp,'game')||0;save('meta');rerender();

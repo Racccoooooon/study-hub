@@ -60,7 +60,7 @@ function planGo(id){const p=S.plan.find(x=>x.id===id);if(!p)return;const [s,t]=p
  if(/^Learn:/.test(p.text)&&t){lessonStart(t.id);return}
  cur.subject=s.id;cur.topic=t?t.id:null;cur.edit=false;location.hash='subjects';rerender();scrollTo(0,0)}
 function planAuto(s,t,kind){const td=today();for(const p of S.plan){if(p.done||p.date>td||p.subject!==s.id||!p.text.startsWith(kind+': '+t.title+' ('))continue;p.done=true;if(!p.xp){p.xp=1;award(25,'plan','plan:'+p.id);earn('plan')}toast('Mission done: '+kind+' '+t.title)}save('meta')}
-function lessonNext(){const[s,t]=topicOf(L.tid);const ls=L.ls;if(L.i<ls.steps.length-1){L.i++;rerender();scrollTo(0,0);return}
+function lessonNext(){const[s,t]=topicOf(L.tid);const ls=L.ls;{const st=ls.steps[Math.min(L.i,ls.steps.length-1)];if(st&&st.check&&L.ans[L.i]==null&&L.nag!==L.i){L.nag=L.i;toast('Try the quick check first, or tap again to skip');return}}if(L.i<ls.steps.length-1){L.i++;rerender();scrollTo(0,0);return}
  L.fin=true;if(t.ld!==today()){t.ld=today();saveSub(s);award(15,'learn','lesson:'+t.id+':'+today());toast('+15 XP')}planAuto(s,t,'Learn');beep(1040,.25,'triangle');rerender();scrollTo(0,0);burstAt(rectOf('.done-card h2'),PAL,26)}
 
 /* example lessons (hand-drawn, animated) */
