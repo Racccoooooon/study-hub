@@ -18,7 +18,7 @@ function unlStart(used){
 function unlAnswer(i){const it=U.items[U.i];if(it.done)return;
  if(it.kind==='id'){it.pick=i;it.ok=it.opts[i]===it.t}
  else if(it.ty==='choice'){it.pick=i;it.ok=it.mc.opts[i]===it.mc.ans}
- else{const e=$('#uinp');it.inp=e?e.value.trim().slice(0,300):'';it.verdict=judge(it.inp,it.r.c.a);it.ok=it.verdict!=='wrong'}
+ else{const e=$('#uinp');it.inp=e?e.value.trim().slice(0,300):'';it.verdict=judge(it.inp,it.r.c.a,it.r.c.q,1);it.ok=it.verdict!=='wrong'}
  it.done=true;it.ok?good():bad();say((it.ok?'Correct':'Not quite')+'. ');
  if(it.kind==='card'){const c=it.r.c;if(it.ok){if(c.due<=today()){cloudReview(c,2,it.ty,false);c.box=Math.min(6,c.box+1);c.due=addDays(today(),INT[c.box])}}else{cloudReview(c,0,it.ty,false);c.box=0;c.due=today()}saveSub(it.r.s)}
  rerender();focusSel('[data-a=unext]')}
@@ -52,7 +52,7 @@ function vUnlock(){
   it.opts.map((t,j)=>'<button data-a="uopt" data-i="'+j+'" class="uc '+(it.done?(t===it.t?'right':j===it.pick?'wrong':''):'')+'"'+(it.done?' disabled':'')+'>'+(it.done&&t===it.t?'✓ ':it.pick===j?'✗ ':'')+esc(t.title)+'</button>').join('')+'</div>'+next+'</div>';
  const r=it.r,c=r.c;let body;
  if(it.ty==='choice')body='<div class="opts">'+it.mc.opts.map((o,j)=>'<button data-a="uopt" data-i="'+j+'" class="uc '+(it.done?(o===it.mc.ans?'right':j===it.pick?'wrong':''):'')+'"'+(it.done?' disabled':'')+'><span class="kb" aria-hidden="true">'+(j+1)+'</span>'+(it.done&&o===it.mc.ans?'✓ ':it.pick===j?'✗ ':'')+esc(o)+'</button>').join('')+'</div>';
- else body=it.done?'<div class="yours '+it.verdict+'"><span class="lbl">'+({right:'Correct',close:'Almost',wrong:'Not quite'})[it.verdict]+'</span><div class="uc">'+(it.inp?esc(it.inp):'<span class="mute">(no answer)</span>')+'</div></div><div style="font-size:20px" class="uc">'+esc(c.a)+'</div>'
+ else body=it.done?'<div class="yours '+it.verdict+'"><span class="lbl">'+({right:'Correct',close:'Almost',wrong:'Not quite'})[it.verdict]+'</span><div class="uc">'+(it.inp?esc(it.inp):'<span class="mute">'+tr('(no answer)')+'</span>')+'</div></div><div style="font-size:20px" class="uc">'+esc(c.a)+'</div>'
   :'<div style="margin-top:auto"><label for="uinp">Your answer</label><div class="row" style="flex-wrap:nowrap"><input id="uinp" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" style="flex:1"><button class="go" data-a="ucheck">Check</button></div><p class="small mute">Keywords are enough. Small typos are fine.</p></div>';
  return head+'<div class="flash" style="border-color:'+r.s.color+'"><div class="row sp"><span class="small mute uc">'+esc(r.s.name)+' · '+esc(r.t.title)+'</span><span class="tag">'+(it.ty==='choice'?'Pick the answer':'Type the answer')+'</span></div><div class="q uc">'+esc(c.q)+'</div>'+body+next+'</div>'}
 function startReview(sid,all){
@@ -72,7 +72,7 @@ function vSession(){
   body='<div class="opts">'+q.opts.map((o,i)=>'<button data-a="rchoice" data-i="'+i+'" class="uc '+(R.pk!=null?(o===q.ans?'right':i===R.pk?'wrong':''):'')+'"'+(R.pk!=null?' disabled':'')+'><span class="kb" aria-hidden="true">'+(i+1)+'</span>'+(R.pk!=null&&o===q.ans?'✓ ':R.pk===i?'✗ ':'')+esc(o)+'</button>').join('')+'</div>'+
   (R.pk!=null?extras()+'<div class="row"><button class="go" id="rnext" data-a="rate" data-r="'+(q.opts[R.pk]===q.ans?2:0)+'">Next</button></div>':'');
  }else if(R.ty==='type'){
-  body=R.show?'<div class="yours '+R.verdict+'"><span class="lbl">'+({right:'Correct',close:'Almost',wrong:'Not quite'})[R.verdict]+'</span><div class="uc">'+(R.inp?esc(R.inp):'<span class="mute">(no answer)</span>')+'</div></div><div style="font-size:20px" class="uc">'+esc(c.a)+'</div>'+extras()+'<p class="small mute">How well did you know it?</p>'+rateRow({right:2,close:1,wrong:0}[R.verdict],R.verdict==='wrong'?1:3)
+  body=R.show?'<div class="yours '+R.verdict+'"><span class="lbl">'+({right:'Correct',close:'Almost',wrong:'Not quite'})[R.verdict]+'</span><div class="uc">'+(R.inp?esc(R.inp):'<span class="mute">'+tr('(no answer)')+'</span>')+'</div></div><div style="font-size:20px" class="uc">'+esc(c.a)+'</div>'+extras()+'<p class="small mute">How well did you know it?</p>'+rateRow({right:2,close:1,wrong:0}[R.verdict],R.verdict==='wrong'?1:3)
   :'<div style="margin-top:auto"><label for="rtype">Your answer</label><div class="row" style="flex-wrap:nowrap"><input id="rtype" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" style="flex:1"><button class="go" data-a="rcheck">Check</button><button class="ghost" data-a="rdunno">I don\'t know</button></div><p class="small mute">Keywords are enough. Small typos are fine.</p></div>';
  }else{
   body=R.show?'<div style="font-size:20px" class="uc">'+esc(c.a)+'</div>'+extras()+rateRow(-1)

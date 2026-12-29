@@ -13,7 +13,7 @@ function vSubject(s){
   s.topics.filter(x=>x.parent===m.id).map(x=>'<button class="sub '+(x.id===cur.topic?'on ':'')+(x.done?'done':'')+'" data-a="opentop" data-id="'+x.id+'">'+esc(x.title)+'</button>').join('')).join('');
  return '<button class="sm ghost" data-a="back">All subjects</button>'+
  '<div class="sh" style="margin-top:12px"><h1 style="color:'+s.color+'">'+esc(s.name)+'</h1><div class="row"><button class="ghost" data-a="upload">Upload material</button><button data-a="addtop">Add main topic</button><button class="'+(due(s.id).length?'y':'ghost')+'" data-a="rev" data-id="'+s.id+'">Review ('+due(s.id).length+')</button><button class="ghost sm" data-a="submenu" aria-label="More options for this subject">⋯</button></div></div>'+
- '<div class="layout"><div class="panel tree"><div class="small mute" style="margin-bottom:6px">Topics</div>'+(tree||'<p class="small mute">No topics yet. Upload a file or add a main topic.</p>')+'</div><div>'+(t?vTopic(s,t):'<div class="panel"><h2>Pick a topic</h2><p class="mute">Choose a topic, or upload a school file. Everything in it gets sorted into a main topic and subtopics with key points and flashcards.</p></div>')+'</div></div>';
+ '<div class="layout"><div class="panel tree"><div class="small mute" style="margin-bottom:6px">'+tr('Topics')+'</div>'+(tree||'<p class="small mute">No topics yet. Upload a file or add a main topic.</p>')+'</div><div>'+(t?vTopic(s,t):'<div class="panel"><h2>Pick a topic</h2><p class="mute">Choose a topic, or upload a school file. Everything in it gets sorted into a main topic and subtopics with key points and flashcards.</p></div>')+'</div></div>';
 }
 function vTopic(s,t){
  const isMain=!t.parent;

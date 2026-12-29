@@ -1,4 +1,6 @@
 /* ---------- cloud: Übersetzung zwischen App-Zustand und Tabellen ---------- */
+// Das Beispielfach hat kein eigenes Feld in der Datenbank. Erkannt wird es am Hauptthema.
+const EXMAIN='Cells: the building blocks of life',isExample=ts=>!!ts?.some(t=>!t.parent_id&&(t.title===EXMAIN||t.title===EXDE[EXMAIN]));
 const TABLES=['subjects','topics','cards','lessons','sequences','apply_tasks','exams','exam_topics','plan_items','homework'];
 const PK={lessons:'topic_id'};
 function rowsOf(s){
@@ -46,7 +48,7 @@ function stateFrom(z){
   unl:z.unlocks.map(u=>({ts:Date.parse(u.at),n:u.n,ok:u.ok,pass:u.pass,subj:u.subjects})),
   rewards:z.rewards,redeemed:z.redemptions.filter(r=>r.status==='approved'&&r.title!=='Übernahme: bisher eingelöst').map(r=>({title:r.title,date:r.at.slice(0,10)})),
   settings:{name:z.learner.name,lang:flip(SET.lang[1])[st.content_lang],help:flip(SET.help[1])[st.help_lang],sound:st.sound,rmode:st.review_mode,goal:st.daily_goal,motion:st.calm_motion?'calm':'auto',relax:st.relaxed_games,ui:S.settings.ui},
-  subjects:z.subjects.map(s=>({id:s.id,name:s.name,color:s.color,topics:(T[s.id]||[]).map(t=>({id:t.id,title:t.title,parent:t.parent_id,notes:t.notes,keys:t.key_points,extra:t.extras,done:t.learned,xp:t.learned||refs.has('topic:'+t.id),ld:t.lesson_done_on||'',
+  subjects:z.subjects.map(s=>({id:s.id,name:s.name,color:s.color,...(isExample(T[s.id])?{ex:1}:{}),topics:(T[s.id]||[]).map(t=>({id:t.id,title:t.title,parent:t.parent_id,notes:t.notes,keys:t.key_points,extra:t.extras,done:t.learned,xp:t.learned||refs.has('topic:'+t.id),ld:t.lesson_done_on||'',
    cards:(K[t.id]||[]).map(c=>({id:c.id,q:c.question,a:c.answer,hook:c.hook,pic:c.picture,box:c.box,due:c.due_on,lt:c.last_style||'',xd:rev.has(c.id)?t0:''})),
    seqs:(Q[t.id]||[]).map(q=>({id:q.id,title:q.title,steps:q.steps,won:q.won_on||''})),
    lesson:L0[t.id]?{steps:L0[t.id].steps,ai:L0[t.id].made_by_ai}:null,

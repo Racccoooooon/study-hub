@@ -25,6 +25,6 @@ function vDefuse(g){
 }
 
 function revChoice(i){if(!R||R.pk!=null||!R.mc)return;R.pk=i;const ok=R.mc.opts[i]===R.mc.ans;const r=rectOf('[data-a=rchoice][data-i="'+i+'"]');ok?good():bad();say(ok?'Correct':'Wrong. Answer: '+R.mc.ans);rerender();if(ok)burstAt(r,['#57d68d','#ffd23f'],12);focusSel('#rnext')}
-function revCheck(skip){const el=$('#rtype');if(!R||!el)return;if(!skip&&!el.value.trim()){toast('Write your answer first, even a short one.');el.focus();return}const c=R.q[R.i].c;$('#toast').querySelectorAll('div:not(.u)').forEach(x=>x.remove());R.inp=skip?'':el.value.trim().slice(0,300);R.verdict=skip?'wrong':judge(R.inp,c.a);R.show=true;
+function revCheck(skip){const el=$('#rtype');if(!R||!el)return;if(!skip&&!el.value.trim()){toast('Write your answer first, even a short one.');el.focus();return}const c=R.q[R.i].c;$('#toast').querySelectorAll('div:not(.u)').forEach(x=>x.remove());R.inp=skip?'':el.value.trim().slice(0,300);R.verdict=skip?'wrong':judge(R.inp,c.a,c.q);R.show=true;
  if(R.verdict==='right')good();else if(R.verdict==='wrong')bad();else beep(520,.1,'triangle');say(({right:'Correct',close:'Almost',wrong:'Not quite'})[R.verdict]+'. '+c.a);rerender();focusSel('[data-sug]')}
 

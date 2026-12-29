@@ -25,7 +25,7 @@ function normalize(v){
  n.redeemed=arr(v.redeemed).map(x=>({title:str(x.title,80),date:dstr(x.date)}));
  const s0=v.settings&&typeof v.settings==='object'?v.settings:{};
  n.settings={name:str(s0.name||'',40),lang:['English','Deutsch'].includes(s0.lang)?s0.lang:'English',help:['German','English','Afrikaans'].includes(s0.help)?s0.help:'German',sound:s0.sound!==false,ui:s0.ui==='de'?'de':'en',relax:!!s0.relax,rmode:['mix','choice','type','think'].includes(s0.rmode)?s0.rmode:'mix',pin:/^\d{4}$/.test(s0.pin||'')?s0.pin:'',goal:[0,50,100,150,200].includes(s0.goal)?s0.goal:100,motion:s0.motion==='calm'?'calm':'auto'};
- n.subjects=arr(v.subjects).map((s,i)=>({id:sid(s.id),name:str(s.name||'Subject',60),color:isHex(s.color)?s.color:COLORS[i%COLORS.length],
+ n.subjects=arr(v.subjects).map((s,i)=>({id:sid(s.id),...(s.ex?{ex:1}:{}),name:str(s.name||'Subject',60),color:isHex(s.color)?s.color:COLORS[i%COLORS.length],
   topics:arr(s.topics).map(t=>({id:sid(t.id),title:str(t.title||'Topic',120),parent:t.parent?sid(t.parent):null,notes:str(t.notes),
    keys:(Array.isArray(t.keys)?t.keys:[]).map(k=>str(k,400)),extra:arr(t.extra).map(e=>({label:str(e.label,60),text:str(e.text,4000)})),
    cards:arr(t.cards).map(c=>({id:sid(c.id),q:str(c.q,500),a:str(c.a,800),hook:str(c.hook,300),pic:str(c.pic,300),box:Math.max(0,Math.min(6,Math.round(num(c.box)))),due:dstr(c.due),xd:isD(c.xd)?c.xd:'',lt:['choice','type','think'].includes(c.lt)?c.lt:''})),
