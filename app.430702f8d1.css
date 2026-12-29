@@ -155,7 +155,7 @@ mark{background:var(--sun);color:#1b1400;border-radius:4px;padding:0 2px}
 .tiers div.on{background:var(--sun);color:#1b1400}
 .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
 .ops button{text-align:left;padding:14px;border:2px solid transparent;display:flex;flex-direction:column;gap:4px;font-weight:500}
-.ops button.on{border-color:var(--sun)}
+.ops button.on{border-color:var(--sun)}@media(max-width:600px){#mbox .ops button{display:grid;grid-template-columns:48px 1fr;column-gap:12px;row-gap:2px;align-items:center;padding:10px 12px}#mbox .ops svg{grid-row:span 2;width:48px;height:48px;margin:0}#mbox .ops b{font-size:17px!important}}
 .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .badge{background:var(--panel2);border-radius:12px;padding:12px;text-align:center;font-size:14px}
 .badge svg{width:44px;height:44px;display:block;margin:0 auto 6px}
