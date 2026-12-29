@@ -87,7 +87,7 @@ function vGame(){
  if(g.mode==='match'){
   const by=id=>g.ps.find(p=>p.c.id===id).c;
   const n=g.ps.length;return top+'<div class="arena"><div class="row sp"><div><p class="mute">Pick a question, then its answer.</p><p class="small"><span>'+(n-g.got.length)+' pairs left</span>'+((g.mc||0)>=2?' <span class="combo">Chain ×'+g.mc+'</span>':'')+'</p><p class="small mute">★★★ under '+n*4+' s · ★★ under '+n*7+' s</p></div><div class="timer" id="tleft" style="font-size:40px;color:var(--ok)">'+g.sec+'s</div></div><div class="pairs"><div>'+
-  g.L.map(id=>'<button class="'+(g.got.includes(id)?'gone':g.selL===id?'sel':'')+'" data-a="mL" data-id="'+id+'">'+esc(by(id).q)+'</button>').join('')+'</div><div>'+
+  g.L.map(id=>'<button class="'+(g.got.includes(id)?'gone':g.selL===id?'sel':'')+'" data-a="mL" data-id="'+id+'">'+esc(by(id).q.replace(/^(Fill the gap|Lücke füllen|Fülle die Lücke):\s*/i,''))+'</button>').join('')+'</div><div>'+
   g.Rt.map(id=>'<button class="'+(g.got.includes(id)?'gone':g.selR===id?'sel':'')+'" data-a="mR" data-id="'+id+'">'+esc(by(id).a)+'</button>').join('')+'</div></div></div>';
  }
 }

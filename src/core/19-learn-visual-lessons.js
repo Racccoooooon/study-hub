@@ -7,7 +7,7 @@ function normLesson(x){if(!x||typeof x!=='object'||!Array.isArray(x.steps))retur
 const svgURL=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(calm()?String(s).replace(/<animate[\s\S]*?(\/>|<\/animate[a-zA-Z]*>)/g,''):s);
 const nrm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9ß ]/g,' ').replace(/\b(the|a|an|of|to|and|in|is|it|der|die|das|und|ein|eine)\b/g,' ').replace(/\s+/g,' ').trim();
 function autoLesson(s,t){
- const paras=t.notes.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>2).slice(0,8);
+ let paras=t.notes.split(/\n+/).map(x=>x.trim()).filter(x=>x.length>2);if(paras.length<2){const se=t.notes.trim().split(/(?<=[.!?])\s+/).filter(x=>x.length>2);if(se.length>2){paras=[];for(let i=0;i<se.length;i+=2)paras.push(se.slice(i,i+2).join(' '))}}paras=paras.slice(0,8);
  const pool=refs(s.id);const used=new Set();
  return {steps:paras.map((p,k)=>{
   const words=new Set(nrm(p).split(' ').filter(w=>w.length>3));let best=null,bs=0;
