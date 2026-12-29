@@ -169,7 +169,7 @@ section{margin-top:28px}
 body.calm *{animation:none!important;transition:none!important}
 .goalr{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 14px 8px 8px;color:var(--ink);text-align:left;min-height:64px}
 .goalr svg{width:52px;height:52px;flex:none}.goalr>span{display:flex;flex-direction:column}.goalr b{font-size:14px}.goalr.full{border-color:var(--ok)}
-.ltabs{flex-wrap:wrap;overflow:visible}.week{margin:14px 0}.dayp{scroll-margin-top:84px}.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.ltabs{flex-wrap:wrap;overflow:visible}.week{margin:14px 0}.mtog{display:none}@media(max-width:700px){.mtog{display:inline-flex;width:100%;justify-content:center}.monthp:not(.open)>:not(.mtog){display:none}.monthp:not(.open){padding:8px}.monthp.open .mtog{margin-bottom:8px}}.dayp{scroll-margin-top:84px}.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
 .wd{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel2);border:1px solid transparent;border-radius:12px;padding:8px 2px;color:var(--ink);min-height:88px}
 .wd b{font-size:18px;font-family:inherit}.wd.today{border-color:var(--sky)}.wd.sel{background:#2a4252;border-color:var(--sun)}.wd.exam{box-shadow:inset 0 -3px 0 var(--hot)}
 .wl{width:70%;height:4px;border-radius:3px;background:var(--line);overflow:hidden}.wl i{display:block;height:100%}
@@ -354,3 +354,4 @@ body.gated{overflow:hidden}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:600}
 button.danger{background:transparent;border:1px solid var(--hot);color:var(--hot)}
 section>h2+.panel{margin-top:10px}
+@media(max-width:480px){#app .ltabs,main .ltabs{display:flex;flex-wrap:nowrap;gap:6px}#app .ltabs button,main .ltabs button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
