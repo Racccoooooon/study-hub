@@ -56,7 +56,7 @@ async function enter(x,offline){
  lsSet('sh-last',JSON.stringify(x));lsSet('sh-kid',x.lid);
  if(chan){chan.postMessage('open');await new Promise(r=>setTimeout(r,120))}
  let v=null;try{v=await kv.get(slot())}catch(e){}
- S=blank();if(v){try{S=normalize(v.S);C.shadow=v.shadow;C.outbox=v.outbox||[];C.snap=v.snap||null}catch(e){S=blank()}}
+ S=blank();if(v){try{S=normalize(v.S);C.shadow=v.shadow;C.outbox=v.outbox||[];C.snap=v.snap||null;keepCut(v.S)}catch(e){S=blank()}}
  S.settings.ui=ui;C.ready=true;
  document.body.classList.toggle('grown',!isStudent());
  if(!C.shadow){if(offline){C.ready=false;return gateOffline()}gate('<h1>Loading your Study Hub…</h1>');await sync();if(!C.shadow){if(C.ready)gateOffline();C.ready=false;return}}else queueSync(50);

@@ -22,6 +22,8 @@ function extrasOf(){ // Einstellungen, Rekorde, Abzeichen: nur das Kind
  return out}
 function confirm_(){C.shadow=rowsOf(S);C.shadow._={settings:settingsOf(S),best:{...S.best},badges:[...S.badges]}}
 
+// normalize() kürzt sehr lange Listen. Was dabei wegfällt, ist nicht gelöscht: Es gilt als noch nicht geladen und kommt vom Server zurück.
+function keepCut(raw){if(!C.shadow)return;const now=rowsOf(S),was=rowsOf(raw);for(const t of TABLES)for(const id in C.shadow[t])if(!now[t][id]&&was[t][id])delete C.shadow[t][id]}
 async function push(){
  const now=rowsOf(S),d=diffRows(C.shadow,now),sh=C.shadow;let denied=null;
  // Abgelehntes wird übersprungen. Danach gilt wieder, was der Server sagt.

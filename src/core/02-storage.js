@@ -18,17 +18,17 @@ function normalize(v){
  n.streak={n:Math.max(0,Math.round(num(v.streak?.n))),last:isD(v.streak?.last)?v.streak.last:''};
  n.badges=Array.isArray(v.badges)?v.badges.filter(b=>BADGES.some(x=>x[0]===b)):[];
  n.operator=OPERATORS.some(o=>o.id===v.operator)?v.operator:'scout';
- n.best={};if(v.best&&typeof v.best==='object')for(const k of ['storm','match','snake','run'])if(v.best[k]!=null)n.best[k]=Math.max(0,Math.round(num(v.best[k])));
+ n.best={};if(v.best&&typeof v.best==='object')for(const k of ['storm','match','snake','run'])if(v.best[k]!=null)n.best[k]=Math.max(0,Math.round(num(v.best[k])));if(!(n.best.match>0))delete n.best.match;
  n.drop=isD(v.drop)?v.drop:'';n.hw=arr(v.hw).slice(-300).map(x=>({id:sid(x.id),subject:sid(x.subject),title:str(x.title||'Homework',120),due:dstr(x.due),done:!!x.done,dd:isD(x.dd)?x.dd:'',xp:!!x.xp}));n.unl=arr(v.unl).slice(-60).map(x=>({ts:num(x.ts),n:Math.max(0,Math.min(20,Math.round(num(x.n)))),ok:Math.max(0,Math.min(20,Math.round(num(x.ok)))),pass:!!x.pass,subj:str(x.subj,160)}));n.tour=!!v.tour;n.gone=(Array.isArray(v.gone)?v.gone:[]).map(sid).filter(Boolean).slice(-200);n.owner=typeof v.owner==='string'?v.owner.slice(0,80):'';n.ts=num(v.ts);
  n.cap={d:isD(v.cap?.d)?v.cap.d:'',s:{}};if(v.cap?.s&&typeof v.cap.s==='object')for(const k in v.cap.s)n.cap.s[sid(k)]=num(v.cap.s[k]);
  if(Array.isArray(v.rewards))n.rewards=arr(v.rewards).map(x=>({id:sid(x.id),title:str(x.title,80),cost:Math.max(1,Math.round(num(x.cost,100)))}));
- n.redeemed=arr(v.redeemed).map(x=>({title:str(x.title,80),date:dstr(x.date)}));
+ n.redeemed=arr(v.redeemed).slice(-300).map(x=>({title:str(x.title,80),date:dstr(x.date)}));
  const s0=v.settings&&typeof v.settings==='object'?v.settings:{};
  n.settings={name:str(s0.name||'',40),lang:['English','Deutsch'].includes(s0.lang)?s0.lang:'English',help:['German','English','Afrikaans'].includes(s0.help)?s0.help:'German',sound:s0.sound!==false,ui:s0.ui==='de'?'de':'en',relax:!!s0.relax,rmode:['mix','choice','type','think'].includes(s0.rmode)?s0.rmode:'mix',pin:/^\d{4}$/.test(s0.pin||'')?s0.pin:'',goal:[0,50,100,150,200].includes(s0.goal)?s0.goal:100,motion:s0.motion==='calm'?'calm':'auto'};
- n.subjects=arr(v.subjects).map((s,i)=>({id:sid(s.id),...(s.ex?{ex:1}:{}),name:str(s.name||'Subject',60),color:isHex(s.color)?s.color:COLORS[i%COLORS.length],
-  topics:arr(s.topics).map(t=>({id:sid(t.id),title:str(t.title||'Topic',120),parent:t.parent?sid(t.parent):null,notes:str(t.notes),
+ n.subjects=arr(v.subjects).slice(0,80).map((s,i)=>({id:sid(s.id),...(s.ex?{ex:1}:{}),name:str(s.name||'Subject',60),color:isHex(s.color)?s.color:COLORS[i%COLORS.length],
+  topics:arr(s.topics).slice(0,300).map(t=>({id:sid(t.id),title:str(t.title||'Topic',120),parent:t.parent?sid(t.parent):null,notes:str(t.notes),
    keys:(Array.isArray(t.keys)?t.keys:[]).map(k=>str(k,400)),extra:arr(t.extra).map(e=>({label:str(e.label,60),text:str(e.text,4000)})),
-   cards:arr(t.cards).map(c=>({id:sid(c.id),q:str(c.q,500),a:str(c.a,800),hook:str(c.hook,300),pic:str(c.pic,300),box:Math.max(0,Math.min(6,Math.round(num(c.box)))),due:dstr(c.due),xd:isD(c.xd)?c.xd:'',lt:['choice','type','think'].includes(c.lt)?c.lt:''})),
+   cards:arr(t.cards).slice(0,1500).map(c=>({id:sid(c.id),q:str(c.q,500),a:str(c.a,800),hook:str(c.hook,300),pic:str(c.pic,300),box:Math.max(0,Math.min(6,Math.round(num(c.box)))),due:dstr(c.due),xd:isD(c.xd)?c.xd:'',lt:['choice','type','think'].includes(c.lt)?c.lt:''})),
    seqs:arr(t.seqs).filter(q=>Array.isArray(q.steps)).map(q=>({id:sid(q.id),title:str(q.title,120),steps:q.steps.map(x=>str(x,200)).slice(0,10),won:isD(q.won)?q.won:''})),
    done:!!t.done,xp:!!t.xp,lesson:normLesson(t.lesson),tasks:normTasks(t.tasks),ld:isD(t.ld)?t.ld:''}))}));
  n.exams=arr(v.exams).map(e=>({id:sid(e.id),subject:sid(e.subject),title:str(e.title||'Test',80),date:dstr(e.date),topics:(Array.isArray(e.topics)?e.topics:[]).map(sid)}));
