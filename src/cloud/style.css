@@ -12,4 +12,5 @@ body.gated{overflow:hidden}
 a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:600}
 button.danger{background:transparent;border:1px solid var(--hot);color:var(--hot)}
 section>h2+.panel{margin-top:10px}
-@media(max-width:480px){#app .ltabs,main .ltabs{display:flex;flex-wrap:nowrap;gap:6px}#app .ltabs button,main .ltabs button{flex:1 1 auto;padding-inline:6px;font-size:14px}}
+@media(max-width:480px){#app .ltabs,main .ltabs{display:flex;flex-wrap:nowrap;gap:6px}#app .ltabs button,main .ltabs button{flex:1 1 auto;min-width:0;padding-inline:4px;font-size:13.5px}}
+[hidden]{display:none!important}

@@ -132,7 +132,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(a==='tpin'){const v=($('#tPin')?.value||'').trim();if(!/^\d{4}$/.test(v)){toast('The PIN needs 4 digits');return}S.settings.pin=v;save('meta');toast('Parent PIN set');modal(tourHTML())}
  if(a==='tlang'){if(S.settings.ui!==b.dataset.v){S.settings.ui=b.dataset.v;save('meta');sessionStorage.setItem('tourStep','0');sessionStorage.setItem('tourOpen','1');setTimeout(()=>location.reload(),300)}}
  if(a==='top'){S.operator=b.dataset.id;save('meta');modal(tourHTML())}
- if(a==='tourend'||a==='tourdone'){S.tour=true;save('meta');closeM();if(b.dataset.v==='example')example();else if(b.dataset.v==='subjects'){location.hash='subjects';rerender()}}
+ if(a==='tourend'||a==='tourdone'){S.tour=true;save('meta');closeM();if(b.dataset.v==='example')example();else if(b.dataset.v==='subjects'){location.hash='subjects';rerender()}else rerender()}
 });
 
 function start(){

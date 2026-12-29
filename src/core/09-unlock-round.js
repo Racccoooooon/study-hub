@@ -33,7 +33,7 @@ async function unlCopy(b){const t=unlProof();let ok=false;try{await navigator.cl
  if(!ok){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
  toast(ok?'Copied. Paste it into a message to your parents.':'Copy did not work. Take a screenshot instead.')}
 function vUnlock(){
- if(refs().length<5)return '<h1>Unlock round</h1><div class="panel" style="margin-top:16px"><p>An unlock round needs at least 5 flashcards. Add a topic with cards, or load the example subject.</p><div class="row" style="margin-top:14px"><button class="go" data-a="nav" data-v="subjects">Add subjects</button><button class="ghost" data-a="nav" data-v="today">Back</button></div></div>';
+ if(refs().length<5)return '<h1>Unlock round</h1><div class="panel" style="margin-top:16px"><p>An unlock round needs at least 5 flashcards. Add a topic with cards, or load the example subject.</p><p class="small mute">'+(isDE()?'Du hast '+refs().length+' von 5.':'You have '+refs().length+' of 5.')+'</p><div class="row" style="margin-top:14px"><button class="go" data-a="nav" data-v="subjects">Add cards</button><button class="ghost" data-a="nav" data-v="today">Back</button></div></div>';
  if(!U)unlStart();
  const n=U.items.length;
  if(U.fin){const ok=U.items.filter(x=>x.ok).length,wrong=U.items.filter(x=>!x.ok),d=new Date(U.ts);
@@ -59,7 +59,7 @@ function startReview(sid,all){
  let q=all?refs(sid||null):due(sid||null);
  q=shuffle(q).slice(0,40);
  if(!q.length){toast(all?'No cards in this subject yet':'Nothing due right now');return}
- R={q,n0:q.length,i:0,show:false,done:0,right:0,xp:0,de:'',seen:new Set(),fin:false};location.hash='review';render();scrollTo(0,0);const ti=$('#rtype');if(ti)ti.focus({preventScroll:true});
+ {const sr=$('#sr');if(sr)sr.textContent=''}R={q,n0:q.length,i:0,show:false,done:0,right:0,xp:0,de:'',seen:new Set(),fin:false};location.hash='review';render();scrollTo(0,0);const ti=$('#rtype');if(ti)ti.focus({preventScroll:true});
 }
 function vSession(){
  const r=R.q[R.i],c=r.c;if(!R.ty){R.ty=pickType(r);if(R.ty==='choice')R.mc=mcFor(r)}

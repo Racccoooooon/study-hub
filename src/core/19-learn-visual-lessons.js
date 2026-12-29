@@ -32,7 +32,7 @@ function vStudy(){
    return '<div class="ltile" style="--c:'+s.color+'">'+(vis?'<img alt="" src="'+svgURL(t.lesson.steps.find(x=>x.svg).svg)+'">':'<div class="lph" aria-hidden="true">'+esc((t.title.match(/[A-Za-z0-9]/)||['?'])[0].toUpperCase())+'</div>')+
    '<div style="padding:14px 16px 16px"><div class="small mute uc">'+(par?esc(par.title):'&nbsp;')+'</div><h3 class="uc">'+esc(t.title)+'</h3><p class="small mute"><span>'+(n===1?'1 step':n+' steps')+'</span> · <span>'+(vis?'with diagrams':'from your notes')+'</span>'+(t.ld?' · <span style="color:var(--ok)">learned ✓</span>':'')+'</p>'+
    '<div class="row" style="margin-top:10px"><button class="go" data-a="lstart" data-id="'+t.id+'">'+(t.ld?'Learn again':'Start')+'</button>'+(ai&&!t.lesson?.ai&&t.notes.trim()?'<button class="sm y" data-a="lmake" data-id="'+t.id+'">Build visual lesson</button>':'')+'</div></div></div>'}).join('')+'</div></section>'}).join('')+
-  (ai?'':'<p class="small mute" style="margin-top:18px">Visual lessons with drawings for your own topics come in the next version.</p>');
+  '';
 }
 function vLesson(s,t){
  const ls=L.ls||(L.ls=lessonOf(s,t));if(!ls){L=null;return vStudy()}
