@@ -123,7 +123,7 @@ function tourHTML(){
  tourStep=Math.max(0,Math.min(tourStep,st.length-1));
  const [t,body]=st[tourStep],last=tourStep===st.length-1;
  return '<div class="row sp" style="margin-bottom:8px"><span class="small mute">Step '+(tourStep+1)+' of '+st.length+'</span><button class="sm ghost" data-a="tourend">Skip</button></div><div class="dots" aria-hidden="true">'+st.map((x,i)=>'<i class="'+(i<=tourStep?'on':'')+'"></i>').join('')+'</div><h2 id="mtitle" style="margin:14px 0 10px">'+t+'</h2>'+body+
- '<div class="row" style="margin-top:18px">'+(tourStep?'<button class="ghost" data-a="tourstep" data-n="-1">Back</button>':'')+(last?'<button class="go" data-a="tourdone" data-v="subjects">Add my subjects</button><button class="y" data-a="tourdone" data-v="example">Try the example</button>':'<button class="go" data-a="tourstep" data-n="1">Next</button>')+'</div>';
+ '<div class="row" style="margin-top:18px">'+(tourStep?'<button class="ghost" data-a="tourstep" data-n="-1">Back</button>':'')+(last?'<button class="go" data-a="tourdone" data-v="subjects">Add my subjects</button><button data-a="tourdone" data-v="example">Try the example</button>':'<button class="go" data-a="tourstep" data-n="1">Next</button>')+'</div>';
 }
 function showTour(){modal(tourHTML())}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;

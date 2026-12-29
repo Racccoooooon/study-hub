@@ -15,7 +15,7 @@ function example(){if(S.subjects.some(x=>x.ex||/^(Example|Beispiel) · /.test(x.
  const b=newTopic('Osmosis and diffusion',m.id);b.notes='Diffusion: particles spread from an area of high concentration to low concentration.\nOsmosis: diffusion of water through a partially permeable membrane.';
  b.cards=[newCard('What is diffusion?','Particles moving from high to low concentration.','Like a smell spreading through the room.','Perfume sprayed in one corner, slowly filling the room.'),
   newCard('What is osmosis?','Diffusion of water through a partially permeable membrane.','Osmosis = only water sneaks through the sieve.','A sieve that lets water through but stops the pasta.')];
- b.seqs=[{title:'How cells are organised',steps:['Cell','Tissue','Organ','Organ system','Organism']}];
+ m.seqs=[{title:'How cells are organised',steps:['Cell','Tissue','Organ','Organ system','Organism']}];
  a.seqs=[{title:'Path of food energy',steps:['You eat food','Food is digested','Glucose goes into the blood','Glucose enters cells','Mitochondria release energy']}];
  exampleLessons(a,b);exampleTasks(a,b);if(isDE()){const tx=o=>{for(const k in o){const v=o[k];if(k==='id')continue;if(k==='svg'&&typeof v==='string'){o[k]=v.replace(/>([^<>]+)<\/text>/g,(m0,x)=>'>'+(EXSVGDE[x]||x)+'</text>');continue}if(typeof v==='string'&&EXDE[v]!=null)o[k]=EXDE[v];else if(v&&typeof v==='object')tx(v)}};tx([m,a,b]);s.name=EXDE[s.name]}s.ex=1;s.topics.push(m,a,b);if(S.subjects.some(x=>x.name===s.name))s.name=(isDE()?'Beispiel · ':'Example · ')+s.name;S.subjects.push(s);
  const ex={id:uid(),subject:s.id,title:isDE()?'Zellen-Test':'Cells test',date:addDays(today(),12),topics:[a.id,b.id]};S.exams.push(ex);makePlan(ex);
