@@ -1,0 +1,13 @@
+/* Schriften liegen bei der App */
+#gate{position:fixed;inset:0;z-index:200;overflow:auto;background:var(--bg);display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+#gate[hidden]{display:none}
+.gbox{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.gbox h1{font-size:32px;margin-bottom:10px}.gbox form{margin-top:6px}.gbox input,.gbox select{width:100%;font-size:16px}
+button.wide{width:100%;margin-top:14px;justify-content:center}
+.gbox .why:empty,#famErr:empty{display:none}.gbox .why,#famErr{color:var(--hot);font-weight:600;margin-top:14px}
+body.gated{overflow:hidden}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}.kpis .panel{padding:12px 14px}.kpis b{display:block;font:700 26px/1.1 "Chakra Petch",sans-serif}
+.mem{padding:10px 0;border-bottom:1px solid var(--line)}.mem:last-of-type{border:0}
+.code{font:700 34px/1.2 "Chakra Petch",sans-serif;letter-spacing:.08em;color:var(--sun);text-align:center;margin:14px 0;user-select:all}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-decoration:none;font-weight:600}
+button.danger{background:transparent;border:1px solid var(--hot);color:var(--hot)}
