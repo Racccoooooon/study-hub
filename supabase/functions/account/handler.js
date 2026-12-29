@@ -24,6 +24,18 @@ export async function handle(req,admin){
       if(error)return error.code==='weak_password'?fail('weak password'):/registered|exists/i.test(error.code+' '+error.message)?fail('taken',409):(console.error(error.code,error.status),fail('server',500));
       return out({ok:true});
     }
+    // Passwort vergessen: Adresse + Ersatzcode. Ob es die Adresse gibt, verrät die Antwort nicht.
+    if(b.action==='recover'){
+      const email=s(b.email,254).trim().toLowerCase(),code=s(b.code,40),password=s(b.password,72);
+      if(password.length<8)return fail('weak password');
+      if(!email||!code||email.endsWith(KID))return fail('wrong recovery',403);
+      const c=await admin.rpc('check_recovery',{email,code});if(c.error)throw c.error;
+      if(!c.data)return fail('wrong recovery',403);
+      const u=await admin.auth.admin.updateUserById(c.data,{password});
+      if(u.error)return u.error.code==='weak_password'?fail('weak password'):fail('server',500);
+      const d=await admin.rpc('use_recovery',{person:c.data,code});if(d.error)throw d.error;
+      return out({ok:true});
+    }
     // Ab hier nur mit Anmeldung
     if(!['child_password','delete_child','close_account'].includes(b.action))return fail('unknown action');
     const {data,error}=await admin.auth.getUser((req.headers.get('authorization')||'').replace(/^Bearer /i,''));

@@ -6,7 +6,7 @@ function defuseTick(){const g=G;if(!g||g.mode!=='defuse'||g.over||S.settings.rel
  if(g.t<=0){g.t=0;g.over='boom';if(e)e.textContent='0.0';boom();return}
  if(e){e.textContent=g.t.toFixed(1);e.classList.toggle('urgent',g.t<8)}
  const step=g.t<8?.5:1;const k=Math.ceil(g.t/step);if(k!==g.lastBeep){g.lastBeep=k;beep(g.t<8?1500:1100,.03,'square')}}
-function boom(){const g=G;clearInterval(g.timer);g.timer=null;beep(90,.6,'sawtooth');setTimeout(()=>beep(60,.5,'sawtooth'),120);
+function boom(){const g=G;clearInterval(g.timer);g.timer=null;setTimeout(()=>{const fx=$('#fxl');if(fx)fx.innerHTML=''},700);beep(90,.6,'sawtooth');setTimeout(()=>beep(60,.5,'sawtooth'),120);
  if(!calm()){const f=document.createElement('div');f.className='boomfx';f.setAttribute('aria-hidden','true');document.body.appendChild(f);setTimeout(()=>f.remove(),900)}
  finish();arenaFx('shake')}
 function cutWire(i){const g=G;if(!g||g.over)return;const w=g.wires.find(w=>w.i===i);if(!w||w.cut)return;

@@ -19,7 +19,10 @@ try{
  const lap=await dev('Laptop',{locale:'de-DE'});await lap.fill('#gUser','test-'+tag);await lap.fill('#gPw','Kind-'+tag+'-1');x=Date.now();await lap.click('form .go');t('zweites Gerät sieht Aufgabe',await has(lap,/Livetest/),(await txt(lap)).slice(0,300));console.log('  Dauer',Date.now()-x,'ms');
  await mum.goto(U+'/#today');await wait(3200);await mum.goto(U+'/#family');await mum.waitForSelector('#kP');await mum.fill('#kP','Neu-'+tag+'-22');await mum.click('form[data-f=kidpw] .go');t('Elternteil setzt Kinderpasswort',await has(mum,/New password set/));
  const k2=await dev('Kind neu');await k2.fill('#gUser','test-'+tag);await k2.fill('#gPw','Neu-'+tag+'-22');await k2.click('form .go');t('neues Passwort gilt',await has(k2,/Livetest/));
- await mum.click('[data-c=wipe]');await mum.click('[data-c=wipeok]');t('Profil löschen',await has(mum,/Add a child/i));
- await mum.click('[data-c=closeacc]');await mum.fill('#gPw','Probe-'+tag+'-1');await mum.click('#gate form .danger');t('Konto löschen',await has(mum,/I have a code/));
+ await mum.click('[data-c=recovery]');const rc=await mum.locator('#mbox .code').innerText();
+ const m2=await dev('Mutter neu');await m2.click('[data-c=forgot]');await m2.fill('#gUser',`test-${tag}@example.org`);await m2.fill('#gCode','00000-00000-00000-00000');await m2.fill('#gPw','Probe-'+tag+'-2');await m2.click('#gate form .go');t('falscher Ersatzcode abgelehnt',await has(m2,/do not match/));
+ await m2.fill('#gCode',rc);await m2.click('#gate form .go');t('Passwort mit Ersatzcode neu gesetzt',await has(m2,/You do not have one yet/));
+ await m2.click('[data-c=wipe]');await m2.click('[data-c=wipeok]');t('Profil löschen',await has(m2,/Add a child/i));
+ await m2.click('[data-c=closeacc]');await m2.fill('#gPw','Probe-'+tag+'-2');await m2.click('#gate form .danger');t('Konto löschen',await has(m2,/I have a code/));
 }catch(e){bad++;console.log('ABBRUCH',e.message.slice(0,300));for(const p of pages)console.log(p.n,(await txt(p)).slice(0,300))}
 console.log(errs.slice(0,10).join('\n'));console.log(`${ok} ok, ${bad} Fehler`);await br.close();srv.close();process.exit(bad?1:0);

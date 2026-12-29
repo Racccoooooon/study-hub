@@ -12,7 +12,8 @@ function gate(h){let g=$('#gate');if(!g){g=document.createElement('div');g.id='g
 function ungate(){const g=$('#gate');if(g){g.hidden=true;g.innerHTML=''}document.body.classList.remove('gated');for(const s of ['header','#tabs','main']){const e=$(s);if(e)e.inert=false}}
 const gErr=m=>{const e=$('#gErr')||$('#famErr');if(e)e.textContent=tr(m);else toast(m)};
 let gLast=null;
-function gateLogin(){gLast=gateLogin;gate('<h1>Sign in</h1><form data-f="login">'+fld('gUser','Email or username','autocomplete="username" autocapitalize="none" spellcheck="false" required')+fld('gPw','Password','type="password" autocomplete="current-password" required')+'<button class="go wide">Sign in</button></form><p class="mute" style="margin-top:18px">First time here? You need a code from your family.</p><button class="ghost wide" data-c="signup">I have a code</button>')}
+function gateLogin(){gLast=gateLogin;gate('<h1>Sign in</h1><form data-f="login">'+fld('gUser','Email or username','autocomplete="username" autocapitalize="none" spellcheck="false" required')+fld('gPw','Password','type="password" autocomplete="current-password" required')+'<button class="go wide">Sign in</button></form><button class="ghost wide" data-c="forgot">Forgot password?</button><p class="mute" style="margin-top:18px">First time here? You need a code from your family.</p><button class="ghost wide" data-c="signup">I have a code</button>')}
+function gateForgot(){gLast=gateForgot;gate('<h1>Forgot password?</h1><p class="mute">Students: ask a parent. They can set a new password for you under Family.</p><p class="mute">Adults: use your recovery code. You created it under Family, in the section "Your login".</p><form data-f="recover">'+fld('gUser','Email','type="email" autocomplete="username" required')+fld('gCode','Recovery code','autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required')+fld('gPw','New password (at least 8 characters)','type="password" autocomplete="new-password" minlength="8" maxlength="72" required')+'<button class="go wide">Set password</button></form><p class="small mute" style="margin-top:14px">No recovery code? Then only the person who runs the app can help you.</p><button class="ghost wide" data-c="login">Back to sign in</button>')}
 function gateSignup(code='',kind=''){gLast=()=>gateSignup(code,kind);
  if(!kind)return gate('<h1>Enter your code</h1><p class="mute">Parents get a start code. Everyone else gets a code from a parent in the family.</p><form data-f="code">'+fld('gCode','Code','autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required value="'+esc(code)+'"')+'<button class="go wide">Continue</button></form><button class="ghost wide" data-c="login">Back to sign in</button>');
  const kid=kind==='student';
@@ -32,7 +33,7 @@ async function accountFn(body){
  const {data}=await sb.auth.getSession();let r;
  try{r=await fetch(SB_URL+'/functions/v1/account',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,authorization:'Bearer '+(data?.session?.access_token||SB_KEY)},body:JSON.stringify(body)})}catch(e){throw new Offline()}
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'server');return j}
-const ERR={'invalid code':'This code is not valid or was already used.',taken:'This name or email already has a login. Try another one or sign in.','weak password':'Please choose a stronger password with at least 8 characters.','bad username':'Use 3 to 30 letters or numbers without spaces.','bad email':'Please check the email address.','already a member':'You already belong to this family.','learner already linked':'This child already has a login.','last parent cannot leave':'The last parent cannot leave the family.','not enough xp':'Not enough XP yet.','already decided':'This request was already answered.','already imported':'A backup was already imported for this child.','not a backup':'That does not look like a backup','too many learners':'A family can have up to 6 children.',server:'Something went wrong. Please try again.'};
+const ERR={'wrong recovery':'This email and recovery code do not match.','invalid code':'This code is not valid or was already used.',taken:'This name or email already has a login. Try another one or sign in.','weak password':'Please choose a stronger password with at least 8 characters.','bad username':'Use 3 to 30 letters or numbers without spaces.','bad email':'Please check the email address.','already a member':'You already belong to this family.','learner already linked':'This child already has a login.','last parent cannot leave':'The last parent cannot leave the family.','not enough xp':'Not enough XP yet.','already decided':'This request was already answered.','already imported':'A backup was already imported for this child.','not a backup':'That does not look like a backup','too many learners':'A family can have up to 6 children.',server:'Something went wrong. Please try again.'};
 const nice=e=>e instanceof Offline?'No internet connection. Please try again.':ERR[Object.keys(ERR).find(k=>(e.message||'').toLowerCase().includes(k))]||(e.message==='Invalid login credentials'?'Wrong name or password.':ERR.server);
 
 async function boot(){
@@ -57,7 +58,7 @@ async function enter(x,offline){
  if(chan){chan.postMessage('open');await new Promise(r=>setTimeout(r,120))}
  let v=null;try{v=await kv.get(slot())}catch(e){}
  S=blank();if(v){try{S=normalize(v.S);C.shadow=v.shadow;C.outbox=v.outbox||[];C.snap=v.snap||null;keepCut(v.S)}catch(e){S=blank()}}
- S.settings.ui=ui;C.ready=true;
+ S.settings.ui=ui;C.ready=true;C.rec=undefined;if(!isStudent())recoveryState();
  document.body.classList.toggle('grown',!isStudent());
  if(!C.shadow){if(offline){C.ready=false;return gateOffline()}gate('<h1>Loading your Study Hub…</h1>');await sync();if(!C.shadow){if(C.ready)gateOffline();C.ready=false;return}}else queueSync(50);
  if(!isStudent()&&(!location.hash||location.hash==='#today'))history.replaceState(null,'','#family');
@@ -80,6 +81,9 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  busyForm(f,async()=>{
   switch(f.dataset.f){
   case 'login':{const {error}=await sb.auth.signInWithPassword({email:loginOf(v('gUser')),password:f.querySelector('#gPw').value});if(error)throw error.status?error:new Offline();await boot();break}
+  case 'recover':{const email=v('gUser').toLowerCase(),password=f.querySelector('#gPw').value;await accountFn({action:'recover',email,code:v('gCode'),password});
+   const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
+   await sb.auth.signOut({scope:'others'}).catch(()=>{});await boot();toast('Password changed. Please create a new recovery code.');break}
   case 'code':{const code=v('gCode');const {kind}=await accountFn({action:'check',code});if(kind==='invalid')throw new Error('invalid code');gateSignup(code,kind);break}
   case 'signup':{const code=f.dataset.code,kind=f.dataset.kind,name=v('gName'),email=loginOf(v('gUser')),password=f.querySelector('#gPw').value;
    await accountFn({action:'signup',code,email,password,name});
@@ -94,7 +98,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;
  switch(b.dataset.c){
  case 'lang':S.settings.ui=b.dataset.v;lsSet('sh-ui',b.dataset.v);document.documentElement.lang=b.dataset.v;if(gLast)gLast();break;
- case 'login':gateLogin();break;case 'signup':gateSignup();break;case 'newfam':gateFamily();break;case 'joincode':gateJoin();break;
+ case 'login':gateLogin();break;case 'forgot':gateForgot();break;case 'signup':gateSignup();break;case 'newfam':gateFamily();break;case 'joincode':gateJoin();break;
  case 'addkid':gateKid(C.snap.learner.family_id,true);break;case 'closeacc':gateClose();break;
  case 'reload':location.reload();break;case 'logout':logout();break;case 'logoutforce':logout(true);break;
  case 'recheck':b.disabled=true;await sync(true);b.disabled=false;if(consentOK()){if(C.waiting)show()}else gErr('Not yet. A parent has to allow it first.');break;

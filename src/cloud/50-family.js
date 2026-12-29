@@ -29,7 +29,10 @@ function vFamily(){
    (kidLogin?'<form class="panel" data-f="kidpw"><h3>New password for your child</h3>'+fld('kP','New password (at least 8 characters)','type="password" autocomplete="new-password" minlength="8" maxlength="72" required')+'<button class="sm go" style="margin-top:10px">Set password</button></form>':'')+
    (z.imported?'':'<div class="panel"><h3>Bring over the old Study Hub</h3><p class="small mute">In the old app: Profile, then "Copy backup". Paste it here. This works once per child.</p><button class="sm" data-c="import"'+(ok?'':' disabled')+'>Import backup</button></div>')+
    '<div class="panel"><h3>Permission and deleting</h3><p class="small mute">'+(ok?'You allowed saving.':'Saving is not allowed right now.')+'</p><div class="row">'+(ok?'<button class="sm" data-c="consent">Withdraw permission</button>':'')+'<button class="sm danger" data-c="wipe">Delete profile</button></div></div></div></section>'}
- return h+'<section><h2>Your login</h2><div class="panel"><form data-f="mypw">'+fld('mP','New password (at least 8 characters)','type="password" autocomplete="new-password" minlength="8" maxlength="72" required')+'<div class="row" style="margin-top:10px"><button class="sm go">Change password</button><button type="button" class="sm" data-c="logout">Sign out</button>'+(isStudent()?'':'<button type="button" class="sm ghost danger" data-c="closeacc">Delete my account</button>')+'</div></form></div></section>'}
+ return h+'<section><h2>Your login</h2>'+recoveryPanel()+'<div class="panel"><form data-f="mypw">'+fld('mP','New password (at least 8 characters)','type="password" autocomplete="new-password" minlength="8" maxlength="72" required')+'<div class="row" style="margin-top:10px"><button class="sm go">Change password</button><button type="button" class="sm" data-c="logout">Sign out</button>'+(isStudent()?'':'<button type="button" class="sm ghost danger" data-c="closeacc">Delete my account</button>')+'</div></form></div></section>'}
+// Ersatzcode: undefined = noch unbekannt, null = keiner angelegt
+async function recoveryState(){const u=C.user.id;try{const d=await call(sb.rpc('recovery_code_date',{},{get:true}));if(C.user?.id===u&&C.ready){C.rec=d;if(route()==='family'){C.stale=true;showFresh()}}}catch(e){}}
+function recoveryPanel(){return isStudent()?'':'<div class="panel" style="margin:10px 0"><h3>Recovery code</h3><p class="small mute">If you forget your password, this code lets you set a new one. Write it down or save it in your password manager.</p>'+(C.rec===null?'<p><b>You do not have one yet.</b></p>':C.rec?'<p class="small">'+T('Created on')+' '+fmt(C.rec.slice(0,10))+'</p>':'')+'<button class="sm'+(C.rec===null?' go':'')+'" data-c="recovery">'+(C.rec?'Create a new code':'Create recovery code')+'</button></div>'}
 async function refresh(msg){await sync(true);rerender();if(msg)toast(msg)}
 async function familyForm(f,v){
  switch(f.dataset.f){
@@ -41,6 +44,8 @@ async function familyForm(f,v){
   const res=await call(sb.rpc('import_backup',{learner:C.lid,backup:cleanBackup(n)}));closeM();await refresh();
   modal(mHead('Import finished')+'<div class="kpis">'+[['subjects','Subjects'],['topics','Topics'],['cards','Cards'],['plan','Plan entries'],['homework','Homework'],['xp','XP']].map(k=>'<div class="panel"><b>'+res[k[0]]+'</b><span class="small mute">'+k[1]+'</span></div>').join('')+'</div><button class="go" style="margin-top:14px" data-a="close">Done</button>')}}}
 function cleanBackup(n){const o=clean(n),u=()=>{const s=new Set();return x=>{if(s.has(x.id))x.id=uid();s.add(x.id)}},a=u(),b=u(),c=u(),d=u();delete o.settings.pin;o.plan.forEach(a);o.hw.forEach(b);o.exams.forEach(d);o.subjects.forEach(s=>s.topics.forEach(t=>(t.tasks||[]).forEach(c)));o.rewards=(o.rewards||[]).filter(r=>r.title.trim());return o}
+async function newRecovery(run){await run(async()=>{const code=await call(sb.rpc('create_recovery_code'));C.rec=today();rerender();
+ modal(mHead('Your recovery code')+'<p class="code uc" style="font-size:24px;text-wrap:balance" aria-label="Code">'+code.match(/.{5}/g).join('-')+'</p><p>You only see it once. It works one time, together with your email address.</p><div class="row"><button class="go" data-c="copy" data-v="'+code.match(/.{5}/g).join('-')+'">Copy code</button><button class="ghost" data-a="close">I have saved it</button></div>')})}
 async function familyClick(b){
  const k=b.dataset.c,id=b.dataset.id;if(b.disabled)return;
  const run=async fn=>{b.disabled=true;try{await fn()}catch(e){console.warn(e);gErr(nice(e))}finally{b.disabled=false}};
@@ -50,6 +55,8 @@ async function familyClick(b){
  case 'consentoff':await run(async()=>{await call(sb.rpc('set_consent',{learner:C.lid,kind:'data_storage',granted:false,policy_version:POLICY}));closeM();await refresh('Permission withdrawn')});break;
  case 'invite':await run(async()=>{const r=b.dataset.role,code=await call(sb.rpc('create_invitation',{family:C.snap.learner.family_id,role:r,learner:r==='student'?C.lid:null}));
   modal(mHead('Your code')+'<p class="code uc" aria-label="Code">'+code.slice(0,5)+'-'+code.slice(5)+'</p><p>Open Study Hub on the other device, tap "I have a code" and enter it. It works once and for 7 days.</p><button class="go" data-c="copy" data-v="'+code+'">Copy code</button>')});break;
+ case 'recovery':if(C.rec)ask('Create a new code?','Your old recovery code stops working.','recoveryok','Create a new code');else await newRecovery(run);break;
+ case 'recoveryok':await newRecovery(run);break;
  case 'copy':try{await navigator.clipboard.writeText(b.dataset.v);toast('Copied')}catch(e){toast('Please copy it by hand')}break;
  case 'decide':await run(async()=>{await call(sb.rpc('decide_reward',{redemption:id,approve:!!b.dataset.ok}));await refresh(b.dataset.ok?'Approved':'Declined')});break;
  case 'delrew':await run(async()=>{await call(sb.from('rewards').delete().eq('id',id));await refresh('Removed')});break;

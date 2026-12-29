@@ -9,7 +9,7 @@ const users=new Map(),refresh=new Map();export const net={down:false,calls:[]};
 export async function up(){
  const run=(db,...a)=>execFileSync('psql',[...PG,'-d',db,'-v','ON_ERROR_STOP=1','-q',...a],{stdio:['ignore','ignore','inherit']});
  run('postgres','-c',`drop database if exists ${DB} with (force)`);run('postgres','-c',`create database ${DB}`);
- const d=process.env.DBDIR;for(const f of ['000_local_stub','001_schema','002_access','003_functions','004_import','005_app','006_accounts'])run(DB,'-f',`${d}/${f}.sql`);
+ const d=process.env.DBDIR;for(const f of ['000_local_stub','001_schema','002_access','003_functions','004_import','005_app','006_accounts','007_recovery'])run(DB,'-f',`${d}/${f}.sql`);
  run(DB,'-c',`create or replace function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'sub')::uuid $$;
   do $$ begin if not exists(select 1 from pg_roles where rolname='authenticator') then create role authenticator login noinherit; end if; end $$; grant anon,authenticated,service_role to authenticator; grant usage on schema public to anon,authenticated,service_role;`);
  fs.writeFileSync('/tmp/pgt/pr.conf',`db-uri="postgres://authenticator@/${DB}?host=/tmp/pgt&port=5499"\ndb-schemas="public"\ndb-anon-role="anon"\njwt-secret="${SECRET}"\nserver-port=${PR}\nserver-host="127.0.0.1"\n`);
