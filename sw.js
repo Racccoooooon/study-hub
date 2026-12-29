@@ -1,5 +1,5 @@
 // Speichert nur die App selbst, nie Daten vom Server.
-const V='hub-1ef4e68b8a',F=["./","app.b6f7128871.js","app.fac2288353.css","fonts/barlow-latin-400-normal.woff2","fonts/barlow-latin-500-normal.woff2","fonts/barlow-latin-600-normal.woff2","fonts/barlow-latin-700-normal.woff2","fonts/chakra-petch-latin-600-normal.woff2","fonts/chakra-petch-latin-700-normal.woff2","icon-180.png","icon-192.png","icon-512.png","icon.svg","manifest.webmanifest"];
+const V='hub-c71d99d7a4',F=["./","app.fa09e5938f.js","app.fac2288353.css","fonts/barlow-latin-400-normal.woff2","fonts/barlow-latin-500-normal.woff2","fonts/barlow-latin-600-normal.woff2","fonts/barlow-latin-700-normal.woff2","fonts/chakra-petch-latin-600-normal.woff2","fonts/chakra-petch-latin-700-normal.woff2","icon-180.png","icon-192.png","icon-512.png","icon.svg","manifest.webmanifest"];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('hub-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.includes('/v1/'))return;
