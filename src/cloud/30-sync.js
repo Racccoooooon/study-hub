@@ -38,7 +38,7 @@ async function push(){
     try{await call(sb.from(t).upsert(part.map(mk),{onConflict:conf,ignoreDuplicates:true}));part.forEach(ok)}
     catch(e){if(!(e instanceof Refused))throw e;for(const id of part)await step(()=>sb.from(t).upsert([mk(id)],{onConflict:conf,ignoreDuplicates:true}),()=>ok(id))}}
    for(const [id,ch] of d.upd[t])await step(()=>sb.from(t).update(wire(t,ch)).eq(PK[t]||'id',id),()=>{sh[t][id]=now[t][id]})}
-  while(C.outbox.length){const e=C.outbox[0];await step(()=>sb.rpc(e.fn,e.args),()=>{C.outbox.shift()});persist()}
+  const lost=C.dropped;while(C.outbox.length){const e=C.outbox[0];await step(()=>sb.rpc(e.fn,e.args),()=>{C.outbox.shift()});persist()}C.dropped=lost; // Wiederholungen gelöschter Karten braucht niemand mehr
   // Löschen erst jetzt: Verschobenes hängt nicht mehr am alten Fach.
   for(const t of [...TABLES].reverse())for(const ids of chunk(d.del[t],100)){
    if(t==='exam_topics'){for(const id of ids){const r=sh[t][id];await step(()=>sb.from(t).delete().match(r),()=>{delete sh[t][id]})}}
@@ -84,6 +84,7 @@ async function syncOnce(force){
   else{console.warn('Abgleich:',e);setState('retry');wait=30000}
  }
  if(isStudent()&&C.snap&&C.ready){const g=$('#gate');if(!consentOK()&&(!g||g.hidden))gateWait();else if(consentOK()&&C.waiting)show()}
+ if(C.dropped&&C.state==='ok'){C.dropped=0;toast('Some changes were not saved. Their subject, topic or test was deleted on another device.')}
  showFresh();if(wait)queueSync(wait)}
 function showFresh(){if(C.stale&&C.ready&&!busyUI()){C.stale=false;rerender()}}
 const MSG={sync:'Saving…',ok:'Saved to your family account',offline:'Offline. Saved on this device, syncs later.',retry:'Saved on this device. Trying again soon.',consent:'Waiting for a parent to allow saving',idle:''};
