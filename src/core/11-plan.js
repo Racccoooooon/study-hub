@@ -32,10 +32,10 @@ function makePlan(e){
  let tops=(e.topics||[]).map(id=>s.topics.find(x=>x.id===id)).filter(Boolean);
  if(!tops.length)tops=s.topics.filter(x=>!x.parent);
  const doneT=new Set(S.plan.filter(p=>p.exam===e.id&&p.done).map(p=>p.text));
- const add=(off,text)=>{if(off<0||off>=n||doneT.has(text))return;const date=addDays(start,off);if(S.plan.some(p=>p.subject===s.id&&p.date===date&&p.text===text))return;S.plan.push({id:uid(),exam:e.id,subject:s.id,date,text,done:false})};
+ const add=(off,text)=>{if(off<0||off>=n||doneT.has(text))return;const date=addDays(start,off);if(S.plan.some(p=>p.subject===s.id&&p.date===date&&p.text===text))return;const o={id:uid(),exam:e.id,subject:s.id,date,text,done:false};S.plan.push(o);return o};
  const L=Math.max(1,Math.floor(n*0.6));
  if(tops.length){
-  tops.forEach((tp,k)=>{const d=Math.floor(k*L/tops.length);add(d,'Learn: '+tp.title+' (read notes, mark key points, make cards)');add(d+2,'Review: '+tp.title+' (flashcards + Boss Battle)');if(d+6<n-2)add(d+6,'Recap: '+tp.title+' (explain it out loud)')});
+  tops.forEach((tp,k)=>{const d=Math.floor(k*L/tops.length);{const lo=add(d,'Learn: '+tp.title+' (read notes, mark key points, make cards)');if(lo&&(tp.ld||tp.cards.length>=4)){lo.done=true;lo.xp=1}}add(d+2,'Review: '+tp.title+' (flashcards + Boss Battle)');if(d+6<n-2)add(d+6,'Recap: '+tp.title+' (explain it out loud)')});
  }else for(let d=0;d<L;d+=2)add(d,'Study session: work through your notes and make cards');
  if(n>=4)add(n-2,'Practice test under exam conditions (past paper or Storm Run on all topics)');
  add(n-1,'Final review: key points and all due flashcards. Early night!');

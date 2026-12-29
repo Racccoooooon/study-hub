@@ -2,7 +2,7 @@
 function vSubjects(){
  const s=subj(cur.subject);
  if(s)return vSubject(s);
- return '<div class="sh"><div><h1>Subjects</h1><p class="mute">Each subject holds main topics and subtopics, just like your school files.</p></div><div class="row"><button class="go" data-a="addsub">Add subject</button>'+(S.subjects.length?'':'<button class="ghost" data-a="example">Load example</button>')+'</div></div>'+
+ return '<div class="sh"><div><h1>Subjects</h1><p class="mute">Each subject holds main topics and subtopics, just like your school files.</p></div><div class="row"><button class="go" data-a="addsub">Add subject</button>'+(S.subjects.some(x=>x.ex||/^(Example|Beispiel) · /.test(x.name))?'':'<button class="ghost" data-a="example">Load an example subject</button>')+''+(S.subjects.length?'':'<button class="ghost" data-a="example">Load example</button>')+'</div></div>'+
  (S.subjects.length?'<div class="grid g3">'+S.subjects.map(s=>{const n=refs(s.id).length,d=due(s.id).length,m=s.topics.filter(t=>!t.parent).length;
   return '<button class="subj" style="--c:'+s.color+'" data-a="opensub" data-id="'+s.id+'"><b>'+esc(s.name)+'</b><span>'+m+' topic'+(m===1?'':'s')+' · '+n+' cards'+(d?' · <em>'+d+' due</em>':'')+'</span></button>'}).join('')+'</div>':'<div class="empty">No subjects yet. Add the subjects from your timetable.</div>');
 }
