@@ -2,7 +2,7 @@
 import {createRequire} from 'node:module';import http from 'node:http';import fs from 'node:fs';import path from 'node:path';
 const {chromium,devices}=createRequire('/usr/lib/')('playwright');const d=path.resolve(import.meta.dirname,'../dist');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};const srv=http.createServer((q,r)=>{const u=new URL(q.url,'http://x').pathname,f=path.join(d,u==='/'?'index.html':u);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});r.end(fs.readFileSync(f))}).listen(8125);
-const U='http://127.0.0.1:8125',tag=Date.now().toString(36);let ok=0,bad=0;const t=(n,c,x='')=>{c?ok++:bad++;console.log((c?'✓ ':'✗ ')+n+(c?'':'  '+x))};
+const U=process.env.SITE||'http://127.0.0.1:8125',tag=Date.now().toString(36);let ok=0,bad=0;const t=(n,c,x='')=>{c?ok++:bad++;console.log((c?'✓ ':'✗ ')+n+(c?'':'  '+x))};
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async(f,ms=12000)=>{const e=Date.now()+ms;while(Date.now()<e){try{const v=await f();if(v)return v}catch{}await wait(150)}};
 const br=await chromium.launch({proxy:{server:process.env.HTTPS_PROXY,bypass:'127.0.0.1'}}),errs=[],pages=[];
 const dev=async(n,o={})=>{const c=await br.newContext({locale:'en-ZA',...o}),p=await c.newPage();p.setDefaultTimeout(12000);p.n=n;pages.push(p);p.on('pageerror',e=>errs.push(n+' '+e.message));p.on('console',m=>['error','warning'].includes(m.type())&&errs.push(n+' '+m.text()));await p.goto(U);return p};
@@ -17,7 +17,7 @@ try{
  if(await kid.locator('[data-a=tourend]').count())await kid.click('[data-a=tourend]');
  await kid.locator('[data-a=hwadd]').first().click();await kid.locator('#mbox input:not([type=date])').first().fill('Livetest');await kid.locator('#mbox .go').first().click();await wait(4000);
  const lap=await dev('Laptop',{locale:'de-DE'});await lap.fill('#gUser','test-'+tag);await lap.fill('#gPw','Kind-'+tag+'-1');x=Date.now();await lap.click('form .go');t('zweites Gerät sieht Aufgabe',await has(lap,/Livetest/),(await txt(lap)).slice(0,300));console.log('  Dauer',Date.now()-x,'ms');
- await mum.goto(U+'/#today');await wait(3200);await mum.goto(U+'/#family');await mum.waitForSelector('#kP');await mum.fill('#kP','Neu-'+tag+'-22');await mum.click('form[data-f=kidpw] .go');t('Elternteil setzt Kinderpasswort',await has(mum,/New password set/));
+ await mum.goto(U.replace(/\/$/,'')+'/#today');await wait(3200);await mum.goto(U.replace(/\/$/,'')+'/#family');await mum.waitForSelector('#kP');await mum.fill('#kP','Neu-'+tag+'-22');await mum.click('form[data-f=kidpw] .go');t('Elternteil setzt Kinderpasswort',await has(mum,/New password set/));
  const k2=await dev('Kind neu');await k2.fill('#gUser','test-'+tag);await k2.fill('#gPw','Neu-'+tag+'-22');await k2.click('form .go');t('neues Passwort gilt',await has(k2,/Livetest/));
  await mum.click('[data-c=recovery]');const rc=await mum.locator('#mbox .code').innerText();
  const m2=await dev('Mutter neu');await m2.click('[data-c=forgot]');await m2.fill('#gUser',`test-${tag}@example.org`);await m2.fill('#gCode','00000-00000-00000-00000');await m2.fill('#gPw','Probe-'+tag+'-2');await m2.click('#gate form .go');t('falscher Ersatzcode abgelehnt',await has(m2,/do not match/));
