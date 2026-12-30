@@ -1,0 +1,26 @@
+// Schadcode in jedem Textfeld: Darf nirgends ausgeführt werden, weder beim Kind noch bei den Eltern. CSP ist hier absichtlich aus.
+import {createRequire} from 'node:module';import fs from 'node:fs';import {up,sql} from './server.mjs';
+const {chromium,devices}=createRequire('/usr/lib/')('playwright');const s=await up(),br=await chromium.launch(),wait=ms=>new Promise(r=>setTimeout(r,ms));let bad=0,n=0;
+sql(`insert into private.start_codes(code_hash) values(private.hash_code('AAA'))`);
+const dev=async()=>{const p=await(await br.newContext({locale:'en-ZA',bypassCSP:true,...devices['iPhone 15']})).newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>console.log('Seitenfehler',e.message));await p.goto(s.url);return p};
+const su=async(p,code,n,u,pw)=>{await p.click('[data-c=signup]');await p.fill('#gCode',code);await p.click('#gate form .go');await p.waitForSelector('#gName');await p.fill('#gName',n);await p.fill('#gUser',u);await p.fill('#gPw',pw);await p.click('#gate form .go')};
+const chk=async(p,w)=>{n++;await wait(120);const r=await p.evaluate(()=>[window.__x||0,document.querySelectorAll('[onerror],[onload],img[src="x"],b[data-evil]').length]);if(r[0]||r[1]){bad++;console.log('✗',w,r);await p.evaluate(()=>{window.__x=0})}};
+const mum=await dev();await su(mum,'AAA','Mia','m@example.org','geheim-123');await mum.waitForSelector('#fKid');await mum.fill('#fKid','Tom');await mum.click('#gate form .go');await mum.click('[data-c=consent][data-on]');await mum.waitForSelector('[data-c=import]:not([disabled])');await mum.click('[data-c=import]');await mum.fill('#iT',fs.readFileSync(process.env.BACKUP,'utf8'));await mum.locator('form[data-f=import] .go').click();await mum.locator('.kpis').first().waitFor();await wait(500);await mum.click('#mbox .go');
+await mum.click('[data-c=invite][data-role=student]');const code=await mum.locator('.code').innerText();const kid=await dev();await su(kid,code,'Tom','tom.8','passwort-1');await wait(1500);
+const P=`"\'><img src=x onerror=window.__x=1><b data-evil=1>`.replace(/'/g,"''"),short=`<img src=x onerror=__x=1>`;
+sql(`do $$ declare r record; begin set local session_replication_role=replica;
+ for r in select c.table_name t,c.column_name c,c.udt_name u from information_schema.columns c join information_schema.tables b using(table_schema,table_name) where c.table_schema='public' and b.table_type='BASE TABLE' and (c.udt_name in('text','_text')) and c.column_name not in('legacy_id','color','timezone','game','badge','content_lang','help_lang','ui_lang','review_mode','code_hash','policy_version','ref','operator') loop
+  begin if r.u='text' then execute format('update public.%I set %I=%L',r.t,r.c,'${P}'); else execute format('update public.%I set %I=array[%L,%L,%L,%L]',r.t,r.c,'${P}a','${P}b','${P}c','${P}d'); end if;
+  exception when check_violation then execute format('update public.%I set %I=%L',r.t,r.c,'${short}'); end;
+ end loop; end $$;
+ update public.learner_settings set operator='"><b data-evil=1>';
+ update public.topics set extras=jsonb_build_array(jsonb_build_object('label','${P}','text','${P}','ai',true));
+ update public.lessons set steps=jsonb_build_array(jsonb_build_object('title','${P}','text','${P}','svg','<svg xmlns="http://www.w3.org/2000/svg" onload="parent.__x=1"><script>parent.__x=1</script></svg>${P}','hook','${P}','pic','${P}','check',jsonb_build_object('q','${P}','a','${P}','opts',jsonb_build_array('${P}','x'),'ok',0,'why','${P}')));`);
+for(const [w,p] of [['Kind',kid],['Eltern',mum]]){await p.reload();await wait(1500);if(await p.locator('[data-a=tourend]').count())await p.click('[data-a=tourend]');
+ for(const v of ['today','study','subjects','review','games','plan','profile','learn','unlock','family']){await p.evaluate(v=>{location.hash=v},v);await wait(250);await chk(p,w+' '+v);
+  // auf jeder Seite alles Ungefährliche einmal antippen
+  const acts=await p.evaluate(()=>[...new Set([...document.querySelectorAll('#view [data-a],#view [data-c]')].filter(e=>e.checkVisibility()).map(e=>e.dataset.a?'[data-a='+CSS.escape(e.dataset.a)+']':'[data-c='+CSS.escape(e.dataset.c)+']'))].filter(x=>!/logout|wipe|lang|theme|child|close|reset/.test(x)));
+  for(const a of acts){await p.evaluate(v=>{location.hash='learn';location.hash=v},v);await wait(60);const e=p.locator('#view '+a).first();try{await e.click({timeout:700})}catch{continue}await chk(p,w+' '+v+' '+a);
+   for(let k=0;k<4;k++){const b=p.locator(k%2?'#mbox [data-a]:not([data-a=close]), #view .opts button, #view [data-a=reveal]':'#view .opts button,#view [data-a=reveal],#view [data-a=lnext],#view [data-a=opentop]').first();if(!await b.count())break;try{await b.click({timeout:400})}catch{break}await chk(p,w+' '+v+' '+a+' Schritt '+k)}
+   if(await p.locator('#modal:not([hidden])').count())await p.keyboard.press('Escape');if(await p.locator('[data-c=discard]').count())await p.click('[data-c=discard]').catch(()=>{});for(let k=0;k<2;k++)if(await p.locator('[data-a=quit]').count())await p.locator('[data-a=quit]').first().click({timeout:400}).catch(()=>{})}}}
+console.log(bad?'✗ '+bad+' Stellen führen fremden Code aus':'✓ '+n+' Ansichten mit Schadcode in allen Textfeldern, nichts ausgeführt');await br.close();s.down();process.exit(bad?1:0);

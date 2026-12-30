@@ -63,7 +63,7 @@ document.addEventListener('click',async e=>{
  case 'rate':rate(+b.dataset.r);break;
  case 'cardhelp':{const r=R.q[R.i];b.disabled=true;b.textContent='Thinking…';try{R.de=await askText('Explain this flashcard in '+S.settings.help+' for a 13 year old, in max 80 words, with the key English terms in brackets.\nQuestion: '+r.c.q+'\nAnswer: '+r.c.a);rerender()}catch(err){toast(err.message);b.disabled=false}break}
  case 'play':startGame(b.dataset.m);break;
- case 'quit':if(G&&!G.over&&!(G.qsure&&Date.now()-G.qsure<3000)){G.qsure=Date.now();b.textContent=tr('Sure? Tap again');b.classList.add('danger');setTimeout(()=>{if(G&&b.isConnected){b.textContent=tr('Quit');b.classList.remove('danger')}},3000);break}if(G?.timer)clearInterval(G.timer);G=null;rerender();break;
+ case 'quit':if(G&&!G.over){askQuit();break}if(G?.timer)clearInterval(G.timer);G=null;rerender();break;
  case 'ans':answer(+b.dataset.i);break;
  case 'nextq':nextQ();break;
  case 'cut':cutWire(+b.dataset.i);break;
@@ -143,13 +143,13 @@ document.addEventListener('click',async e=>{
  case 'revback':R=null;rerender();break;
  case 'prevst':withPin(()=>{let n;try{n=normalize(JSON.parse(localStorage.getItem(LS+'-prev')))}catch(x){return toast('No previous data found')}const cur0=backupText(),old=S.subjects.map(x=>x.id),own=S.owner,pin=S.settings.pin;S=n;S.owner=own;S.settings.pin=pin;S.gone=[...(S.gone||[]),...old.filter(i=>!subj(i))].filter(i=>!subj(i)).slice(-200);try{localStorage.setItem(LS+'-prev',cur0)}catch(x){}old.forEach(i=>{if(!subj(i))save(i)});S.subjects.forEach(saveSub);save('meta');toast('Previous data is back');rerender()});break;
  case 'goalset':cur.ptab='settings';location.hash='profile';setTimeout(()=>$('#stG')?.focus(),80);break;
- case 'submenu':modal(mHead('Subject options')+'<p class="small mute">Deleting removes all topics, cards and plans of this subject.</p><div class="row" style="margin-top:12px"><button class="go danger" data-a="delsub">Delete subject</button><button class="ghost" data-a="close">Cancel</button></div>');break;
- case 'topmenu':modal(mHead('Topic options')+'<p class="small mute">'+(t?.parent?'Deleting removes this topic with its cards.':'Deleting removes this topic with its cards and subtopics.')+'</p><div class="row" style="margin-top:12px"><button class="go danger" data-a="deltop">Delete topic</button><button class="ghost" data-a="close">Cancel</button></div>');break;
+ case 'submenu':modal(mHead('Subject options')+'<label for="rnT">Subject name</label><div class="ren"><input id="rnT" maxlength="60" value="'+esc(s.name)+'"><button class="go" data-c="retitle" data-v="sub">Rename</button></div><p class="small mute">Deleting removes all topics, cards and plans of this subject.</p><div class="row" style="margin-top:12px"><button class="danger" data-a="delsub">Delete subject</button><button class="ghost" data-a="close">Cancel</button></div>');break;
+ case 'topmenu':modal(mHead('Topic options')+'<label for="rnT">Topic name</label><div class="ren"><input id="rnT" maxlength="120" value="'+esc(t.title)+'"><button class="go" data-c="retitle" data-v="top">Rename</button></div><p class="small mute">'+(t?.parent?'Deleting removes this topic with its cards.':'Deleting removes this topic with its cards and subtopics.')+'</p><div class="row" style="margin-top:12px"><button class="danger" data-a="deltop">Delete topic</button><button class="ghost" data-a="close">Cancel</button></div>');break;
  case 'mtog':cur.showMonth=!cur.showMonth;rerender();break;
  case 'ptab':cur.ptab=b.dataset.v;rerender();break;
  case 'wipe':withPin(()=>modal(mHead('Delete all data?')+'<p>This deletes every subject, card, plan, homework, XP and badge. It cannot be undone.</p><p class="small mute">Tip: copy a backup first.</p><div class="row" style="margin-top:14px"><button class="sm" data-a="backup">Copy backup</button><button class="go danger" data-a="wipego">Delete everything</button><button class="ghost" data-a="close">Cancel</button></div>'));break;
  case 'wipego':{try{localStorage.setItem(LS+'-prev',backupText())}catch(x){}const old=S.subjects.map(x=>x.id),own=S.owner,ui=S.settings.ui,pin=S.settings.pin,gone=S.gone||[];S=blank();S.owner=own;S.settings.ui=ui;S.settings.pin=pin;S.tour=true;S.gone=[...gone,...old].slice(-200);old.forEach(i=>save(i));save('meta');closeM();toast('All data deleted');location.hash='#today';rerender();break}
- case 'backup':try{await navigator.clipboard.writeText(backupText());toast('Backup copied. Paste it somewhere safe.')}catch(err){modal(mHead('Backup')+'<p class="small mute">Copy this text:</p><textarea readonly style="min-height:200px">'+esc(backupText())+'</textarea>')}break;
+ case 'backup':await shareBackup();break;
  case 'import':modal(mHead('Restore from backup')+'<p class="small mute">Paste a backup. It replaces everything in the app.</p><label for="imT">Backup text</label><textarea id="imT"></textarea><div class="row" style="margin-top:14px"><button class="go" data-a="doimport">Replace everything</button><button class="ghost" data-a="close">Cancel</button></div>');break;
  case 'doimport':{let n;try{n=normalize(JSON.parse($('#imT').value))}catch(err){return toast('That does not look like a backup')}withPin(()=>{try{localStorage.setItem(LS+'-prev',backupText())}catch(x){}const old=S.subjects.map(x=>x.id);const own=S.owner,pin=S.settings.pin;S=n;S.owner=own;S.settings.pin=pin;S.gone=[...(S.gone||[]),...old.filter(i=>!subj(i))].filter(i=>!subj(i)).slice(-200);old.forEach(i=>{if(!subj(i))save(i)});S.subjects.forEach(saveSub);save('meta');closeM();toast('Restored');rerender()},(isDE()?'Diese Sicherung enthält '+n.xp+' XP, '+n.subjects.length+(n.subjects.length===1?' Fach und ':' Fächer und ')+n.subjects.reduce((a,x)=>a+x.topics.reduce((b,t)=>b+t.cards.length,0),0)+' Karten. Die jetzigen Daten werden ersetzt.':'This backup has '+n.xp+' XP, '+n.subjects.length+(n.subjects.length===1?' subject and ':' subjects and ')+n.subjects.reduce((a,x)=>a+x.topics.reduce((b,t)=>b+t.cards.length,0),0)+' cards. Current data will be replaced.'));break}
  case 'pomo':pomo.run=!pomo.run;clearInterval(pomo.t);if(pomo.run)pomo.t=setInterval(pomoTick,1000);rerender();break;
@@ -176,7 +176,7 @@ document.addEventListener('change',e=>{
  if(f==='rmode'&&['mix','choice','type','think'].includes(v)){S.settings.rmode=v;save('meta')}
  if(f==='motion'){S.settings.motion=v==='calm'?'calm':'auto';save('meta');document.body.classList.toggle('calm',S.settings.motion==='calm')}
  if(f==='relax'){S.settings.relax=v==='1';save('meta')}
- if(f==='ui'){S.settings.ui=v;save('meta');setTimeout(()=>location.reload(),900)}
+ if(f==='ui'){S.settings.ui=v;save('meta');try{sessionStorage.setItem('sh-ptab',cur.ptab||'')}catch(e){}setTimeout(()=>location.reload(),350)}
  if(f==='tname'){S.settings.name=v.trim().slice(0,40)||S.settings.name;save('meta')}
 });
 /* mark key points by selecting text */

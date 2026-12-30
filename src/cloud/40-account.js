@@ -5,14 +5,19 @@ const POLICY='2026-12-29';
 const T=s=>esc(tr(s));
 const fld=(id,l,o='')=>'<label for="'+id+'">'+T(l)+'</label><input id="'+id+'" '+o+'>';
 let gateCb=null;
-function gate(h){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+function gate(h){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';g.setAttribute('role','main');document.body.appendChild(g)}
  g.innerHTML='<div class="gbox"><div class="row sp" style="margin-bottom:18px"><div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 29 9v14L16 30 3 23V9z" fill="#0f1a22"/><path d="M16 8l6 3.5v7L16 22l-6-3.5v-7z" fill="#ffd23f"/></svg>Study Hub</div><div class="row" role="group" aria-label="'+T('Language')+'">'+['en','de'].map(l=>'<button class="sm '+(S.settings.ui===l?'y':'ghost')+'" data-c="lang" data-v="'+l+'" aria-pressed="'+(S.settings.ui===l)+'">'+l.toUpperCase()+'</button>').join('')+'</div></div>'+h+'<p id="gErr" class="why" role="alert"></p></div>';
  g.hidden=false;document.body.classList.add('gated');for(const s of ['header','#tabs','main']){const e=$(s);if(e)e.inert=true}
  trNode(g);const f=g.querySelector('input');if(f&&matchMedia('(pointer:fine)').matches)f.focus()}
 function ungate(){const g=$('#gate');if(g){g.hidden=true;g.innerHTML=''}document.body.classList.remove('gated');for(const s of ['header','#tabs','main']){const e=$(s);if(e)e.inert=false}}
 const gErr=m=>{const e=$('#gErr')||$('#famErr');if(e)e.textContent=tr(m);else toast(m)};
 let gLast=null;
-function gateLogin(){gLast=gateLogin;gate('<h1>Sign in</h1><form data-f="login">'+fld('gUser','Email or username','autocomplete="username" autocapitalize="none" spellcheck="false" required')+fld('gPw','Password','type="password" autocomplete="current-password" required')+'<button class="go wide">Sign in</button></form><button class="ghost wide" data-c="forgot">Forgot password?</button><p class="mute" style="margin-top:18px">First time here? You need a code from your family.</p><button class="ghost wide" data-c="signup">I have a code</button>')}
+// Jeder Schritt der Anmeldung ist ein Schritt im Verlauf, Eingaben bleiben beim Zurückgehen stehen
+let gCode='',gUser_='';
+const gStep=(g,o)=>g==='forgot'?gateForgot():g==='signup'?gateSignup(gCode):g==='signup2'?gateSignup(gCode,o.kind):gateLogin();
+function gateGo(g,o={}){gUser_=$('#gUser')?.value||gUser_;history.pushState({g,...o},'');gStep(g,o);const h=$('#gate h1');if(h&&document.activeElement===document.body){h.tabIndex=-1;h.focus()}}
+function gatePop(s){if(!s.g)return;gUser_=$('#gUser')?.value||gUser_;gStep(s.g,s);const u=$('#gUser');if(u&&!u.value&&s.g!=='signup2')u.value=gUser_}
+function gateLogin(){gLast=gateLogin;if(!history.state?.g)history.replaceState({g:'login'},'');gate('<h1>Sign in</h1><form data-f="login">'+fld('gUser','Email or username','autocomplete="username" autocapitalize="none" spellcheck="false" required')+fld('gPw','Password','type="password" autocomplete="current-password" required')+'<button class="go wide">Sign in</button></form><button class="ghost wide" data-c="forgot">Forgot password?</button><p class="mute" style="margin-top:18px">First time here? You need a code from your family.</p><button class="ghost wide" data-c="signup">I have a code</button>')}
 function gateForgot(){gLast=gateForgot;gate('<h1>Forgot password?</h1><p class="mute">Students: ask a parent. They can set a new password for you under Family.</p><p class="mute">Adults: use your recovery code. You created it under Family, in the section "Your login".</p><form data-f="recover">'+fld('gUser','Email','type="email" autocomplete="username" required')+fld('gCode','Recovery code','autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" required')+fld('gPw','New password (at least 8 characters)','type="password" autocomplete="new-password" minlength="8" maxlength="72" required')+'<button class="go wide">Set password</button></form><p class="small mute" style="margin-top:14px">No recovery code? Then only the person who runs the app can help you.</p><button class="ghost wide" data-c="login">Back to sign in</button>')}
 function gateSignup(code='',kind=''){gLast=()=>gateSignup(code,kind);
  if(!kind)return gate('<h1>Enter your code</h1><p class="mute">Parents get a start code. Everyone else gets a code from a parent in the family.</p><form data-f="code">'+fld('gCode','Code','autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" required value="'+esc(code)+'"')+'<button class="go wide">Continue</button></form><button class="ghost wide" data-c="login">Back to sign in</button>');
@@ -71,7 +76,9 @@ function show(){
  if(isStudent()&&(sessionStorage.getItem('tourOpen')||!lsGet('sh-tour-'+C.lid)&&!S.subjects.length)){sessionStorage.removeItem('tourOpen');lsSet('sh-tour-'+C.lid,'1');showTour()}else S.tour=true}
 async function signedOut(){C.ready=false;clearTimeout(C.t);lsSet('sh-last',null);gateLogin();gErr('Please sign in again.')} // Gerätestand bleibt für dieses Konto liegen
 async function lostAccess(lid){if(C.lid!==lid)return;C.ready=false;await persistQ;const ui=S.settings.ui;S=blank();S.settings.ui=ui;C.snap=null;$('#view').innerHTML='';try{await kv.del(slot())}catch(e){}lsSet('sh-last',null);lsSet('sh-kid',null);await whoami().catch(()=>gateOffline())}
-async function logout(force){
+async function logout(force,sure){
+ if(!sure&&!force&&C.ready)return modal(mHead('Sign out?')+'<p>'+T('Your progress is saved in your account.')+'</p><div class="row"><button class="danger" data-c="logoutok">'+T('Sign out')+'</button><button class="ghost" data-a="close">'+T('Cancel')+'</button></div>');
+ if($('#mbox [data-c=logoutok]'))closeM();
  if(C.ready&&C.shadow&&pending()&&!force){await sync();if(pending())return modal(mHead('Not everything is saved yet')+'<p>Some of your progress is only on this device. If you sign out now, it is lost.</p><div class="row" style="margin-top:14px"><button class="go" data-a="close">Stay signed in</button><button class="danger" data-c="logoutforce">Sign out anyway</button></div>')}
  C.ready=false;clearTimeout(C.t);await persistQ;await sb.auth.signOut({scope:'local'}).catch(()=>{});try{await kv.delPrefix(C.user.id+':')}catch(e){}
  for(const k of ['sh-last','sh-kid'])lsSet(k,null);sessionStorage.clear();location.hash='';location.reload()}
@@ -84,7 +91,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
   case 'recover':{const email=v('gUser').toLowerCase(),password=f.querySelector('#gPw').value;await accountFn({action:'recover',email,code:v('gCode'),password});
    const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
    await sb.auth.signOut({scope:'others'}).catch(()=>{});await boot();toast('Password changed. Please create a new recovery code.');break}
-  case 'code':{const code=v('gCode');const {kind}=await accountFn({action:'check',code});if(kind==='invalid')throw new Error('invalid code');gateSignup(code,kind);break}
+  case 'code':{const code=v('gCode');const {kind}=await accountFn({action:'check',code});if(kind==='invalid')throw new Error('invalid code');gCode=code;gateGo('signup2',{kind});break}
   case 'signup':{const code=f.dataset.code,kind=f.dataset.kind,name=v('gName'),email=loginOf(v('gUser')),password=f.querySelector('#gPw').value;
    await accountFn({action:'signup',code,email,password,name});
    const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;
@@ -98,12 +105,12 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;
  switch(b.dataset.c){
  case 'lang':S.settings.ui=b.dataset.v;lsSet('sh-ui',b.dataset.v);document.documentElement.lang=b.dataset.v;if(gLast)gLast();break;
- case 'login':gateLogin();break;case 'forgot':gateForgot();break;case 'signup':gateSignup();break;case 'newfam':gateFamily();break;case 'joincode':gateJoin();break;
+ case 'login':if(history.state?.g&&history.state.g!=='login')history.back();else gateLogin();break;case 'forgot':gateGo('forgot');break;case 'signup':gateGo('signup');break;case 'newfam':gateFamily();break;case 'joincode':gateJoin();break;
  case 'addkid':gateKid(C.snap.learner.family_id,true);break;case 'closeacc':gateClose();break;
- case 'reload':location.reload();break;case 'logout':logout();break;case 'logoutforce':logout(true);break;
+ case 'reload':location.reload();break;case 'logout':logout();break;case 'logoutok':logout(false,true);break;case 'logoutforce':logout(true);break;
  case 'recheck':b.disabled=true;await sync(true);b.disabled=false;if(consentOK()){if(C.waiting)show()}else gErr('Not yet. A parent has to allow it first.');break;
  default:await familyClick(b)}});
 function start(){
  S.settings.ui=lsGet('sh-ui')||(/^de/i.test(navigator.language||'')?'de':'en');document.documentElement.lang=S.settings.ui;
- trNode($('#nav'));boot().catch(e=>{console.error(e);gateOffline()});
+ trNode($('#nav'));trNode($('.skip'));boot().catch(e=>{console.error(e);gateOffline()});
  if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}

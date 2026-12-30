@@ -11,7 +11,7 @@ function hud(){
  trNode($('#nav'));
  const gr=$('#view .goalr');if(gr&&route()==='today'){gr.outerHTML=goalRing();trNode($('#view .goalr'))}
 }
-function render(){
+function render0(){
  if(G&&route()!=='games'){if(G.timer)clearInterval(G.timer);G=null;const fl=$('#fxl');if(fl)fl.innerHTML=''}
  const v=route();
  if(U&&v!=='unlock'&&!U.fin)U=null;
@@ -19,7 +19,7 @@ function render(){
  document.body.classList.toggle('ingame',!!G&&v==='games'&&!G.over);document.body.classList.toggle('calm',S.settings.motion==='calm');
  $('#view').innerHTML=(v==='family'?'':banner())+f();if(G&&G.mode==='snake')snakeSync();hud();document.title=(isDE()?tr(({today:'Today',study:'Learn',subjects:'Subjects',review:'Review',games:'Game Zone',plan:'Plan',profile:'Profile',learn:'Study tips',unlock:'Unlock round',family:'Family'})[v]):({today:'Today',study:'Learn',subjects:'Subjects',review:'Review',games:'Game Zone',plan:'Plan',profile:'Profile',learn:'Study tips',unlock:'Unlock round',family:'Family'})[v])+' · Study Hub';
 }
-function rerender(){const y=scrollY,ae=document.activeElement;let sel=null;if(ae&&ae.dataset&&ae.dataset.a&&!$('#modal').contains(ae)){sel='[data-a="'+ae.dataset.a+'"]'+(ae.dataset.id?'[data-id="'+ae.dataset.id+'"]':'')+(ae.dataset.i?'[data-i="'+ae.dataset.i+'"]':'')+(ae.dataset.k?'[data-k="'+ae.dataset.k+'"]':'')+(ae.dataset.r?'':'')}render();scrollTo(0,y);if(sel){const el=document.querySelector(sel+':not([disabled])');if(el)el.focus({preventScroll:true});else{const z=document.querySelector('#view [data-a=nextq],#view [data-a=show],#view [data-a=rate],#view h1');if(z){if(z.tagName==='H1')z.tabIndex=-1;z.focus({preventScroll:true})}}}}
-addEventListener('hashchange',()=>{$('#toast').querySelectorAll('div:not(.u)').forEach(x=>x.remove());render();scrollTo(0,0)});
+function rerender0(){const y=scrollY,ae=document.activeElement;let sel=null;if(ae&&ae.dataset&&ae.dataset.a&&!$('#modal').contains(ae)){sel='[data-a="'+ae.dataset.a+'"]'+(ae.dataset.id?'[data-id="'+ae.dataset.id+'"]':'')+(ae.dataset.i?'[data-i="'+ae.dataset.i+'"]':'')+(ae.dataset.k?'[data-k="'+ae.dataset.k+'"]':'')+(ae.dataset.r?'':'')}render();scrollTo(0,y);if(sel){const el=document.querySelector(sel+':not([disabled])');if(el)el.focus({preventScroll:true});else{const z=document.querySelector('#view [data-a=nextq],#view [data-a=show],#view [data-a=rate],#view h1');if(z){if(z.tagName==='H1')z.tabIndex=-1;z.focus({preventScroll:true})}}}}
+addEventListener('hashchange',()=>onHash());
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.getAttribute('href')==='#'+route()&&G&&route()==='games'){e.preventDefault();if(G.timer)clearInterval(G.timer);G=null;render();scrollTo(0,0)}});
 

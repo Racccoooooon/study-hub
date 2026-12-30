@@ -24,7 +24,7 @@ function runJump(){const g=G;if(!g||g.mode!=='run'||g.over||g.gate)return;
 function runParts(g,x,y,c,n){if(calm())return;for(let k=0;k<n;k++){const a=Math.random()*Math.PI*2,v=40+Math.random()*120;g.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,l:1,c})}}
 function runLoop(g){const step=now=>{if(G!==g)return;requestAnimationFrame(step);
   let dt=Math.min(.05,(now-(g.last||now))/1000);g.last=now;
-  if(g.started&&!g.gate&&!g.over&&!g.paused)runUpdate(g,dt);
+  if(g.started&&!g.gate&&!g.over&&!g.paused&&$('#modal').hidden)runUpdate(g,dt);
   runDraw(g,now)};requestAnimationFrame(step)}
 function runUpdate(g,dt){
  g.t+=dt;if(!S.settings.relax)g.speed=Math.min(340,g.speed+dt*2.2);const dx=g.speed*dt;g.dist+=dx;

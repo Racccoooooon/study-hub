@@ -1,8 +1,8 @@
 /* ---------- modal ---------- */
 let lastFocus=null;
-function modal(h){document.body.classList.add('mopen');if($('#modal').hidden)lastFocus=document.activeElement;$('#mbox').innerHTML=h;$('#modal').hidden=false;const t=$('#mbox h2');$('#mbox').setAttribute('aria-label',t?tr(t.textContent):'Dialog');const f=$('#mbox input:not([type=checkbox]),#mbox textarea,#mbox select')||($('#mbox .danger')&&$('#mbox [data-a=close]'))||$('#mbox .go,#mbox button:not([data-a=close])');f&&f.focus()}
+function modal0(h){document.body.classList.add('mopen');if($('#modal').hidden)lastFocus=document.activeElement;$('#mbox').innerHTML=h;$('#modal').hidden=false;const t=$('#mbox h2');$('#mbox').setAttribute('aria-label',t?tr(t.textContent):'Dialog');const f=$('#mbox input:not([type=checkbox]),#mbox textarea,#mbox select')||($('#mbox .danger')&&$('#mbox [data-a=close]'))||$('#mbox .go,#mbox button:not([data-a=close])');f&&f.focus()}
 function backupText(){const c=JSON.parse(JSON.stringify(S));if(c.settings)delete c.settings.pin;return JSON.stringify(c)}
-function closeM(){document.body.classList.remove('mopen');if(!$('#modal').hidden&&$('#mbox [data-a=tourend],#mbox [data-a=tourdone]')&&!S.tour){S.tour=true;save('meta')}$('#modal').hidden=true;$('#mbox').innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus();else{const h1=$('#view h1');if(h1){h1.tabIndex=-1;h1.focus()}}lastFocus=null}
+function closeM0(){document.body.classList.remove('mopen');if(!$('#modal').hidden&&$('#mbox [data-a=tourend],#mbox [data-a=tourdone]')&&!S.tour){S.tour=true;save('meta')}$('#modal').hidden=true;$('#mbox').innerHTML='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus();else{const h1=$('#view h1');if(h1){h1.tabIndex=-1;h1.focus()}}lastFocus=null}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 addEventListener('keydown',e=>{
  if(!$('#modal').hidden){

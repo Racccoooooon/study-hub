@@ -4,7 +4,7 @@ const loadScript=src=>new Promise((res,rej)=>{if(document.querySelector('script[
 async function pdfText(buf){
  await loadScript(CDN+'pdf.min.js');await loadScript(CDN+'pdf.worker.min.js');
  pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.worker.min.js';
- const doc=await pdfjsLib.getDocument({data:buf}).promise;let out='';
+ const doc=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;let out='';
  for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const tc=await pg.getTextContent();out+=tc.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')+'\n\n'}
  return out}
 async function docxText(buf){await loadScript(CDN+'mammoth.browser.min.js');return (await mammoth.extractRawText({arrayBuffer:buf})).value}

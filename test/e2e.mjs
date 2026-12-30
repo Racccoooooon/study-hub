@@ -107,7 +107,7 @@ chromium;try{
  await mum.locator('[data-c=closeacc]').click();await mum.fill('#gPw','falsch-000');await mum.click('#gate form .danger');await until(async()=>/Wrong name/.test(await txt(mum)));await mum.fill('#gPw','geheim-123');await mum.click('#gate form .danger');
  t('Konto gelöscht, Familie weg, Helfer bleibt',await until(()=>cnt(`select count(*) from auth.users where email='mia@example.org'`)===0&&cnt(`select count(*) from learners where display_name in('Lea','Max')`)===0&&cnt(`select count(*) from auth.users where email='fred@example.org'`)===1&&cnt('select count(*) from families')===1));
  // Abmelden
- await o.goto(s.url+'/#family');await o.locator('[data-c=logout]').first().click();t('Abmelden',await until(async()=>/Sign in/.test(await txt(o))));
+ await o.goto(s.url+'/#family');await o.locator('[data-c=logout]').first().click();await o.click('[data-c=logoutok]');t('Abmelden',await until(async()=>/Sign in/.test(await txt(o))));
  t('Gerät danach leer',await o.evaluate(()=>new Promise(r=>{const q=indexedDB.open('study-hub',1);q.onsuccess=()=>{const g=q.result.transaction('kv').objectStore('kv').count();g.onsuccess=()=>r(g.result===0)}})));
 }catch(e){bad++;console.log('ABBRUCH',e.message.slice(0,500));for(const c of br.contexts())for(const p of c.pages())console.log('['+p.nm+']',p.url(),(await txt(p).catch(()=>'')).slice(0,250));console.log(net.calls.slice(-12).join(' | '))}
 t('keine Fehler in der Konsole',!errs.length,errs.slice(0,8).join('\n'));
